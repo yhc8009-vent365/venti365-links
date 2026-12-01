@@ -188,6 +188,14 @@ a.btn{text-decoration:none}
 .inapp .d{font-size:13px;color:#7A5A20;line-height:1.55}
 .inapp .d b{color:#5C3D00}
 
+/* ── 중요 안내 (이용 범위) ── */
+.policy{background:#FFFBEA;border:1px solid #E7CE86;border-left:5px solid #C9A227;
+  border-radius:var(--r);padding:15px 16px;margin-top:14px}
+.policy .h{font-size:14px;font-weight:800;color:#6B4E00;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.policy ul{margin:0;padding-left:17px}
+.policy li{font-size:13px;color:#5F4B12;line-height:1.62;margin:4px 0}
+.policy b{color:#3A2C00}
+
 /* ── 설치 배너 ── */
 .install{display:none;background:var(--ink);color:#fff;border-radius:var(--r);padding:15px 16px;margin-top:14px}
 .install.on{display:block}
@@ -232,6 +240,17 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
     <h1>공항 픽업·골프·지방출장<br><em>1분 예약 접수</em></h1>
     <p>아래 정보만 입력하시면 <b>문자</b> 또는 <b>카카오톡</b>으로 바로 접수됩니다. 접수 후 예상 요금과 예약금을 안내해 드립니다.</p>
     <div class="hours">🕐 상담·접수 <b id="hoursText">평일 13:00 ~ 익일 새벽 02:00</b></div>
+  </section>
+
+  <!-- 중요 안내: 서비스 범위 -->
+  <section class="policy" role="note" aria-label="서비스 이용 범위 안내">
+    <div class="h">📌 예약 전 꼭 확인해 주세요</div>
+    <ul>
+      <li>본 서비스는 <b>카카오 벤티 서울택시</b>입니다.</li>
+      <li><b>서울에서 지방 출장</b>은 예약 가능합니다.</li>
+      <li><b>지방에서 출발</b>하는 예약은 <b>지역 택시</b>를 이용해 주세요.</li>
+      <li><b>시내 예약</b>은 <b>일반택시</b> 이용을 권합니다.</li>
+    </ul>
   </section>
 
   <!-- 앱 내부 브라우저 경고 (카카오톡·인스타 등에서 열었을 때) -->
