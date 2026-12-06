@@ -1,0 +1,128 @@
+/**
+ * 소켓(SOKEN) 예약·배차 백엔드 — Google Apps Script
+ * 시트: 예약 / 기사 / 정산
+ * 배포: 웹앱(모든 사용자) → URL을 앱의 API_BASE 에 넣는다.
+ */
+const SS_ID = ''; // 비우면 이 스크립트에 바인딩된 스프레드시트 사용
+const SHEET_BOOK = '예약';
+const SHEET_DRV  = '기사';
+const SHEET_SET  = '정산';
+
+const HEAD_BOOK = ['id','접수일시','보호자','연락처','어르신','구간','지역','출발','도착','날짜','시간','시간수','운임','수수료','예약금','동행범위','이동상태','메모','기사','상태','수정일시'];
+const HEAD_DRV  = ['이름','연락처','차량','권역','가입일','상태'];
+const HEAD_SET  = ['월','예약건수','운임합계','수수료합계','기사회원권','기관이용료','총수익','비고'];
+
+function ss_(){ return SS_ID ? SpreadsheetApp.openById(SS_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
+
+function sheet_(name, head){
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh){ sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); }
+  if (sh.getLastRow() === 0) sh.appendRow(head);
+  return sh;
+}
+
+function doGet(e){
+  const action = (e && e.parameter && e.parameter.action) || 'list';
+  try {
+    if (action === 'list') return json_({ ok:true, bookings: readAll_(SHEET_BOOK, HEAD_BOOK), drivers: readAll_(SHEET_DRV, HEAD_DRV) });
+    if (action === 'stats') return json_({ ok:true, stats: stats_() });
+    return json_({ ok:false, error:'unknown action' });
+  } catch (err) { return json_({ ok:false, error:String(err) }); }
+}
+
+function doPost(e){
+  let body = {};
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok:false, error:'bad json' }); }
+  const action = body.action, p = body.payload || {};
+  try {
+    if (action === 'createBooking') return json_(createBooking_(p));
+    if (action === 'registerDriver') return json_(registerDriver_(p));
+    if (action === 'acceptJob') return json_(acceptJob_(p));
+    if (action === 'updateStatus') return json_(updateStatus_(p));
+    if (action === 'cancelBooking') return json_(updateStatus_({ id:p.id, status:'취소' }));
+    return json_({ ok:false, error:'unknown action' });
+  } catch (err) { return json_({ ok:false, error:String(err) }); }
+}
+
+function createBooking_(p){
+  const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
+  const id = 'B' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyMMddHHmmss') + Math.floor(Math.random()*90+10);
+  const row = [id, now_(), p.guardian||'', p.phone||'', p.elder||'', p.area||'', p.region||'', p.from||'', p.to||'',
+               p.date||'', p.time||'', p.hours||'', p.fare||0, p.fee||0, p.deposit||20000,
+               p.assist||'', (p.needs||[]).join('/'), p.memo||'', '', '접수', now_()];
+  sh.appendRow(row);
+  return { ok:true, id:id };
+}
+
+function registerDriver_(p){
+  const sh = sheet_(SHEET_DRV, HEAD_DRV);
+  const phone = String(p.phone||'').replace(/\D/g,'');
+  const data = sh.getDataRange().getValues();
+  for (let i=1;i<data.length;i++){
+    if (String(data[i][1]).replace(/\D/g,'') === phone) return { ok:true, id:i, dup:true };
+  }
+  sh.appendRow([p.name||'', p.phone||'', p.car||'', p.zone||'', now_(), '승인대기']);
+  return { ok:true };
+}
+
+function acceptJob_(p){
+  const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
+  const data = sh.getDataRange().getValues();
+  for (let i=1;i<data.length;i++){
+    if (data[i][0] === p.id){
+      if (data[i][19] === '완료' || data[i][19] === '취소') return { ok:false, error:'이미 종료된 예약' };
+      sh.getRange(i+1, 19).setValue(p.driver||'');
+      sh.getRange(i+1, 20).setValue('배차');
+      sh.getRange(i+1, 21).setValue(now_());
+      return { ok:true };
+    }
+  }
+  return { ok:false, error:'not found' };
+}
+
+function updateStatus_(p){
+  const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
+  const data = sh.getDataRange().getValues();
+  for (let i=1;i<data.length;i++){
+    if (data[i][0] === p.id){
+      sh.getRange(i+1, 20).setValue(p.status||'');
+      if (p.driver) sh.getRange(i+1, 19).setValue(p.driver);
+      sh.getRange(i+1, 21).setValue(now_());
+      return { ok:true };
+    }
+  }
+  return { ok:false, error:'not found' };
+}
+
+function stats_(){
+  const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
+  const data = sh.getDataRange().getValues().slice(1);
+  const month = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');
+  let cnt=0, fare=0, fee=0, done=0;
+  data.forEach(r=>{
+    const d = String(r[1]||'');
+    if (d.indexOf(month) === 0){
+      cnt++; fare += Number(r[12]||0); fee += Number(r[13]||0);
+      if (r[19] === '완료') done++;
+    }
+  });
+  return { month:month, count:cnt, done:done, fare:fare, fee:fee };
+}
+
+function readAll_(name, head){
+  const sh = sheet_(name, head);
+  const v = sh.getDataRange().getValues();
+  if (v.length < 2) return [];
+  const h = v[0];
+  return v.slice(1).map(row=>{
+    const o = {};
+    h.forEach((k,i)=> o[k] = row[i]);
+    return o;
+  });
+}
+
+function now_(){ return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'); }
+function json_(obj){
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
