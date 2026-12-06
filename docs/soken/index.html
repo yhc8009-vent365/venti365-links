@@ -653,7 +653,7 @@ nav button{padding:9px 0}
     save('vc_bookings', bookings);
     apiPost('createBooking', { guardian:gName, phone:gPhone, elder:e.name, area:area,
       region: area === '서울 시내' ? '' : $('#region').value, from:from, to:to,
-      date:date, time:time, hours:hours, fare:(RATES[area]||{})[hours]||0, fee:calcQuote().fee,
+      date:"'"+date, time:"'"+time, hours:hours, fare:(RATES[area]||{})[hours]||0, fee:calcQuote().fee,
       assist:$('#assist').value, needs:chipVals($('#needs')), memo:$('#memo').value.trim() });
     renderList(); renderJobs(); renderOrg(); refreshDrivers();
     $('#from').value = ''; $('#to').value = ''; $('#memo').value = '';
