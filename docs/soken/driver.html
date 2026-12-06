@@ -30,6 +30,10 @@ main{padding:14px 16px 20px}
 .btn{width:100%;border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:800;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04;margin-top:12px}
 .btn.ghost{background:#23242A;color:var(--ink);font-weight:700}
 .btn:disabled{opacity:.5}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 16px 0}
+.sum div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:center}
+.sum b{display:block;font-size:26px;color:#E9C979;font-weight:800}
+.sum span{display:block;font-size:12.5px;color:var(--muted);margin-top:5px}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:36px 10px;line-height:1.7}
 .badge{font-size:11px;padding:3px 8px;border-radius:999px;background:#2A2B31;color:#C9C2B4}
 .badge.now{background:#3A2F14;color:#E9C979}
@@ -72,6 +76,10 @@ input{font-size:18px !important;padding:15px 13px !important;min-height:54px}
 </div>
 
 <main>
+  <div class="sum">
+    <div><b id="todayCnt">0</b><span>오늘 배차</span></div>
+    <div><b id="monthEarn">0원</b><span>이번 달 수입</span></div>
+  </div>
   <div id="v-open"></div>
   <div id="v-mine" style="display:none"></div>
   <div id="v-earn" style="display:none"></div>
@@ -195,12 +203,24 @@ function bind(){
   var rb=$('#reload'); if(rb) rb.onclick=load;
 }
 
+function renderSum(){
+  if(!DRV) return;
+  var today = new Date().toISOString().slice(0,10);
+  var mine = JOBS.filter(function(j){ return (j['기사']||'')===DRV.name; });
+  var t = mine.filter(function(j){ return String(j['날짜']||'').slice(0,10)===today && (j['상태']==='배차'||j['상태']==='완료'); }).length;
+  var earn = 0;
+  mine.forEach(function(j){ if(j['상태']==='완료') earn += Math.max(0, Number(j['운임']||0)-Number(j['예약금']||0)); });
+  var a=$('#todayCnt'), b=$('#monthEarn');
+  if(a) a.textContent = t + '건';
+  if(b) b.textContent = money(earn);
+}
+
 function load(){
-  if(!API){ renderOpen(); renderMine(); renderEarn(); return; }
+  if(!API){ renderOpen(); renderMine(); renderEarn(); renderSum(); return; }
   fetch(API+'?action=list&t='+Date.now()).then(function(r){return r.json()}).then(function(d){
     if(!d.ok) throw new Error();
     JOBS = (d.bookings||[]).filter(function(j){ return (j['상태']||'')!=='취소'; });
-    renderOpen(); renderMine(); renderEarn();
+    renderOpen(); renderMine(); renderEarn(); renderSum();
   }).catch(function(){ toast('목록을 불러오지 못했습니다'); });
 }
 
