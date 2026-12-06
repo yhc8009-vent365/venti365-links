@@ -9,7 +9,8 @@ const SHEET_DRV  = '기사';
 const SHEET_SET  = '정산';
 
 const HEAD_BOOK = ['id','접수일시','보호자','연락처','어르신','구간','지역','출발','도착','날짜','시간','시간수','운임','수수료','예약금','동행범위','이동상태','메모','기사','상태','수정일시'];
-const HEAD_DRV  = ['이름','연락처','차량','권역','가입일','상태'];
+const HEAD_DRV  = ['이름','연락처','차량','차량번호','권역','가입일','상태'];
+const DAILY_LIMIT = 2;
 const HEAD_SET  = ['월','예약건수','운임합계','수수료합계','기사회원권','기관이용료','총수익','비고'];
 
 function ss_(){ return SS_ID ? SpreadsheetApp.openById(SS_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
@@ -55,14 +56,26 @@ function createBooking_(p){
   return { ok:true, id:id };
 }
 
+function ensureDrvHeader_(sh){
+  const head = sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getValues()[0].map(String);
+  if (head.indexOf('차량번호') === -1){
+    sh.insertColumnAfter(3);
+    sh.getRange(1,4).setValue('차량번호');
+  }
+}
+
 function registerDriver_(p){
   const sh = sheet_(SHEET_DRV, HEAD_DRV);
+  ensureDrvHeader_(sh);
   const phone = String(p.phone||'').replace(/\D/g,'');
   const data = sh.getDataRange().getValues();
   for (let i=1;i<data.length;i++){
-    if (String(data[i][1]).replace(/\D/g,'') === phone) return { ok:true, id:i, dup:true };
+    if (String(data[i][1]).replace(/\D/g,'') === phone){
+      sh.getRange(i+1, 4).setValue(p.carNo||'');
+      return { ok:true, id:i, dup:true };
+    }
   }
-  sh.appendRow([p.name||'', p.phone||'', p.car||'', p.zone||'', now_(), '승인대기']);
+  sh.appendRow([p.name||'', p.phone||'', p.car||'', p.carNo||'', p.zone||'', now_(), '승인대기']);
   return { ok:true };
 }
 
@@ -79,10 +92,18 @@ function acceptJob_(p){
         if (st === '배차' && String(data[i][18]||'') !== String(p.driver||'')) {
           return { ok:false, error:'이미 다른 기사가 수락했습니다' };
         }
+        const dayKey = String(data[i][9]||'');
+        let used = 0;
+        for (let k=1;k<data.length;k++){
+          const stk = String(data[k][19]||'');
+          if (String(data[k][18]||'') === String(p.driver||'') && String(data[k][9]||'') === dayKey
+              && (stk === '배차' || stk === '완료') && String(data[k][0]) !== String(p.id)) used++;
+        }
+        if (used >= DAILY_LIMIT) return { ok:false, error:'해당 날짜는 '+DAILY_LIMIT+'건까지만 배차할 수 있습니다' };
         sh.getRange(i+1, 19).setValue(p.driver||'');
         sh.getRange(i+1, 20).setValue('배차');
         sh.getRange(i+1, 21).setValue(now_());
-        return { ok:true };
+        return { ok:true, remaining: Math.max(0, DAILY_LIMIT - (used+1)) };
       }
     }
     return { ok:false, error:'not found' };
