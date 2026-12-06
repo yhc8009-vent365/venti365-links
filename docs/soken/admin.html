@@ -56,6 +56,8 @@ main{padding:14px 16px 0}
   border-radius:12px;padding:15px;margin-bottom:8px;font-size:16px}
 .pick small{display:block;color:var(--muted);font-size:13px;margin-top:4px;font-weight:600}
 .pick.cancel{background:#23242A;text-align:center;color:var(--muted)}
+.drv .ok{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04;padding:12px 18px;font-size:15px;align-self:center}
+.drv .done{font-size:14px;color:#7BE0A6;font-weight:800;align-self:center}
 </style></head><body>
 
 <header>
@@ -170,13 +172,32 @@ function render(){
 }
 
 function renderDrv(){
-  $('#drvCnt').textContent = DRV.length+'명';
+  var waiting = DRV.filter(function(d){ return (d['상태']||'')==='승인대기'; }).length;
+  $('#drvCnt').textContent = DRV.length+'명' + (waiting ? ' · 승인대기 '+waiting : '');
   if(!DRV.length){ $('#drivers').innerHTML='<div class="empty">등록된 기사가 없습니다.</div>'; return; }
-  $('#drivers').innerHTML = DRV.map(function(d){
+  $('#drivers').innerHTML = DRV.map(function(d,i){
+    var st = d['상태']||'승인대기';
+    var right = (st==='승인대기')
+      ? '<button class="ok" data-ok="'+i+'">승인</button>'
+      : '<div class="done">'+st+'</div>';
     return '<div class="drv"><div><div class="n">'+(d['이름']||'-')+'</div>'+
       '<div class="m">'+(d['차량']||'차량 미등록')+(d['차량번호']?' · '+d['차량번호']:'')+'<br>'+(d['연락처']||'')+'</div></div>'+
-      '<div class="p">'+(d['상태']||'')+'</div></div>';
+      right+'</div>';
   }).join('');
+  document.querySelectorAll('[data-ok]').forEach(function(b){
+    b.onclick=async function(){
+      var d=DRV[Number(b.dataset.ok)];
+      if(!confirm((d['이름']||'')+' 기사를 승인할까요?')) return;
+      b.disabled=true; b.textContent='승인 중…';
+      try{
+        var r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({action:'approveDriver',payload:{name:d['이름'],phone:d['연락처'],status:'승인'}})});
+        var j=await r.json();
+        if(!j.ok){ alert('승인 실패: '+(j.error||'서버 코드를 먼저 업데이트하세요')); b.disabled=false; b.textContent='승인'; return; }
+      }catch(e){ alert('연결 실패'); b.disabled=false; b.textContent='승인'; return; }
+      load();
+    };
+  });
 }
 
 function openPick(id){
