@@ -26,5 +26,51 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "/venti365-links/soken/",
+  "categories": [
+    "lifestyle"
+  ],
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "screenshots": [
+    {
+      "src": "assets/screen1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "예약 화면"
+    },
+    {
+      "src": "assets/screen2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "이용 시간과 예약금"
+    },
+    {
+      "src": "assets/screen3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "예약금 결제"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "예약하기",
+      "short_name": "예약",
+      "url": "/?tab=book",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
