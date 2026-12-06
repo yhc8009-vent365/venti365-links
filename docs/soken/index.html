@@ -202,6 +202,39 @@ nav span{font-size:12px}
 nav svg{width:25px;height:25px}
 nav button{padding:9px 0}
 .app{padding-bottom:calc(96px + var(--sab))}
+
+/* ── 홈 구성 (참고앱 스타일) ── */
+.hero{margin:14px 18px 0;padding:26px 22px 24px;border-radius:24px;
+  background:linear-gradient(155deg,#1E1B14 0%,#141317 60%,#101013 100%);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,134,11,.28),transparent 70%)}
+.hero .k{font-size:12px;letter-spacing:.28em;color:var(--gold);font-weight:800}
+.hero h1{font-size:29px;line-height:1.35;margin:10px 0 10px;font-family:var(--serif)}
+.hero p{font-size:15.5px;color:#C9C1B2;line-height:1.7;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.hero .tags span{font-size:13px;padding:7px 12px;border-radius:999px;background:rgba(184,134,11,.14);
+  border:1px solid rgba(184,134,11,.3);color:#E9D9AE;font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 18px 0}
+.qbtn{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px 4px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:8px}
+.qbtn svg{width:26px;height:26px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.qbtn span{font-size:12.5px;font-weight:800;color:#E4DDCF}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:26px 18px 0}
+.sechead b{font-family:var(--serif);font-size:22px}
+.sechead span{font-size:13px;color:var(--muted)}
+.why{margin:16px 18px 0;display:grid;gap:10px}
+.why .item{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px}
+.why .ico{min-width:44px;height:44px;border-radius:12px;background:rgba(184,134,11,.14);
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+.why b{display:block;font-size:16.5px;margin-bottom:4px}
+.why p{font-size:14.5px;color:var(--muted);line-height:1.6;margin:0}
+.cta{margin:18px 18px 0;padding:20px;border-radius:18px;background:linear-gradient(135deg,#D2A63C,#B8860B);
+  color:#221A04;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cta b{font-size:17px;display:block}
+.cta small{font-size:13px;opacity:.8}
+.cta a{background:#221A04;color:#F0D79A;text-decoration:none;padding:13px 18px;border-radius:12px;
+  font-weight:800;font-size:15px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -218,8 +251,22 @@ nav button{padding:9px 0}
   </div>
 
   <section class="view on" id="v-book">
-    <h1>시니어 프라이빗 케어</h1>
-    <p class="sub">어르신의 이동을 의전처럼 모십니다. 서울 시내와 지방 모두 가능합니다.</p>
+
+    <div class="hero">
+      <div class="k">SOKEN PRIVATE CARE</div>
+      <h1>어르신의 이동을<br>의전처럼 모십니다</h1>
+      <p>예약부터 배차, 진행 확인까지 한 화면에서.<br>서울 시내와 지방 모두 가능합니다.</p>
+      <div class="tags"><span>예약금만 결제</span><span>24시간 전 무료 취소</span><span>병원 동행 가능</span></div>
+    </div>
+
+    <div class="quick">
+      <button class="qbtn" data-go="book"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>예약하기</span></button>
+      <button class="qbtn" data-go="list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>내 예약</span></button>
+      <button class="qbtn" data-go="family"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19c.9-3.4 3.2-5.2 6.2-5.2s5.3 1.8 6.2 5.2"/><path d="M17 8h4M19 6v4"/></svg><span>가족</span></button>
+      <button class="qbtn" data-go="org"><svg viewBox="0 0 24 24"><path d="M4 20V6l7-3 7 3v14"/><path d="M9 20v-5h4v5"/></svg><span>파트너</span></button>
+    </div>
+
+    <div class="sechead"><b>예약하기</b><span>3분이면 끝납니다</span></div>
 
     <div class="seg" id="seg">
       <button class="on" data-v="서울 시내">서울 시내</button>
@@ -305,6 +352,21 @@ nav button{padding:9px 0}
     </div>
 
     <div class="btnrow"><button class="btn primary" id="submit">예약 확정</button></div>
+    <div class="sechead"><b>왜 소켄인가요</b><span>세 가지만 다릅니다</span></div>
+    <div class="why">
+      <div class="item"><div class="ico">🕒</div><div><b>예약한 시간에 맞춰 갑니다</b>
+        <p>시간을 정해 예약하고, 배차된 차량과 기사 정보를 미리 확인합니다.</p></div></div>
+      <div class="item"><div class="ico">🧓</div><div><b>어르신 이동에 맞춘 안내</b>
+        <p>보행 보조, 계단, 산소통, 접이식 휠체어까지 미리 전달합니다.</p></div></div>
+      <div class="item"><div class="ico">💳</div><div><b>예약금만 먼저 냅니다</b>
+        <p>예약금을 결제하면 예약이 확정됩니다. 나머지는 기사님 수입입니다.</p></div></div>
+    </div>
+
+    <div class="cta">
+      <div><b>전화로 예약하시겠어요?</b><small>평일 09:00 – 18:00</small></div>
+      <a href="tel:01086220611">전화하기</a>
+    </div>
+
     <p style="text-align:center;margin:10px 22px 0"><a href="privacy.html" style="color:var(--muted);font-size:11.5px;text-decoration:underline">개인정보처리방침</a></p>
     <div style="height:20px"></div>
   </section>
@@ -452,6 +514,16 @@ nav button{padding:9px 0}
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   $$('nav button').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.tab); }); });
+
+  $$('.qbtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.dataset.go;
+      if (t === 'book') {
+        var el = document.querySelector('#seg');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else { go(t); }
+    });
+  });
 
   function updateAreaUI() {
     var local = area === '서울 시내';
