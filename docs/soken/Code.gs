@@ -67,18 +67,26 @@ function registerDriver_(p){
 }
 
 function acceptJob_(p){
-  const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
-  const data = sh.getDataRange().getValues();
-  for (let i=1;i<data.length;i++){
-    if (data[i][0] === p.id){
-      if (data[i][19] === '완료' || data[i][19] === '취소') return { ok:false, error:'이미 종료된 예약' };
-      sh.getRange(i+1, 19).setValue(p.driver||'');
-      sh.getRange(i+1, 20).setValue('배차');
-      sh.getRange(i+1, 21).setValue(now_());
-      return { ok:true };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok:false, error:'잠시 후 다시 시도해 주세요' };
+  try {
+    const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
+    const data = sh.getDataRange().getValues();
+    for (let i=1;i<data.length;i++){
+      if (data[i][0] === p.id){
+        const st = String(data[i][19]||'');
+        if (st === '완료' || st === '취소') return { ok:false, error:'이미 종료된 예약' };
+        if (st === '배차' && String(data[i][18]||'') !== String(p.driver||'')) {
+          return { ok:false, error:'이미 다른 기사가 수락했습니다' };
+        }
+        sh.getRange(i+1, 19).setValue(p.driver||'');
+        sh.getRange(i+1, 20).setValue('배차');
+        sh.getRange(i+1, 21).setValue(now_());
+        return { ok:true };
+      }
     }
-  }
-  return { ok:false, error:'not found' };
+    return { ok:false, error:'not found' };
+  } finally { lock.releaseLock(); }
 }
 
 function updateStatus_(p){
