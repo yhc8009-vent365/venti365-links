@@ -264,13 +264,11 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     <div class="card">
       <h3>예약금</h3>
       <div class="paybox">
-        <div class="prow"><span>예상 운임</span><b id="estFare">—</b></div>
-        <div class="prow"><span>예약 수수료 5%</span><b id="estFee">—</b></div>
-        <div class="prow"><span>예약금 (선납)</span><b>20,000원</b></div>
+        <div class="prow"><span>예약금 (운임의 5%)</span><b id="estFee">—</b></div>
         <div class="prow"><span>결제 상태</span><b id="payState">결제 전</b></div>
       </div>
-      <p class="hintline">예약금은 수수료 선납금입니다. 운행 후 수수료와 정산하고 차액은 환불됩니다. 24시간 전 취소 시 전액 환불합니다.</p>
-      <button class="btn ghost" id="payDeposit" style="margin-top:12px">예약금 20,000원 결제</button>
+      <p class="hintline">예약금은 운임의 5%로 소켄의 서비스 수수료입니다. 결제하시면 예약이 확정되고, 나머지 금액은 기사님 수입입니다. 24시간 전 취소 시 전액 환불합니다.</p>
+      <button class="btn ghost" id="payDeposit" style="margin-top:12px">예약금 결제</button>
     </div>
 
     <div class="btnrow"><button class="btn primary" id="submit">예약 확정</button></div>
@@ -512,10 +510,10 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     var fare = (RATES[area] && RATES[area][hours]) ? RATES[area][hours] : 0;
     var fee = Math.round(fare * 0.05);
     if (fee && fee < 3000) fee = 3000;
-    if (fee > 20000) fee = 20000;
-    var fEl = $('#estFare'), feeEl = $('#estFee');
-    if (fEl) fEl.textContent = fare ? fare.toLocaleString() + '원' : '상담 후 확정';
+    var feeEl = $('#estFee');
     if (feeEl) feeEl.textContent = fare ? fee.toLocaleString() + '원' : '—';
+    var pb = $('#payDeposit');
+    if (pb && !pb.disabled) pb.textContent = fare ? '예약금 ' + fee.toLocaleString() + '원 결제' : '예약금 결제';
     var note = $('#rateNote');
     if (note) note.textContent = (area === '서울 시내' ? '서울 시내' : '서울 → 지방 왕복') +
       ' · ' + hours + '시간 기준 · 대기 30분 포함';
@@ -571,7 +569,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     $$('#needs .chip').forEach(function (c) { c.classList.remove('on'); });
     depositPaid = false;
     $('#payState').textContent = '결제 전'; $('#payState').className = '';
-    $('#payDeposit').textContent = '예약금 20,000원 결제'; $('#payDeposit').disabled = false;
+    $('#payDeposit').textContent = '예약금 결제'; $('#payDeposit').disabled = false; calcQuote();
     toast('예약이 확정되었습니다 · 담당 기사 배정 후 연락드립니다');
     go('list');
   });
@@ -598,7 +596,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
         '<span class="' + badgeOf(b.status) + '">' + b.status + '</span></div>' +
         '<div class="route">' + b.area + (b.region ? ' · ' + b.region : '') + '<br>' +
         b.from + ' → ' + b.to + (b.hours ? ' · ' + b.hours + '시간' : '') + '<br>' +
-        (b.fare ? '운임 ' + b.fare.toLocaleString() + '원 · 수수료 ' + (b.fee||0).toLocaleString() + '원 · ' : '') +
+        (b.fee ? '예약금 ' + b.fee.toLocaleString() + '원 · ' : '') +
         b.assist + needs +
         (b.memo ? '<br>“' + b.memo + '”' : '') + '</div></div>';
     }).join('');
