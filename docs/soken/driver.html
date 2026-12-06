@@ -93,7 +93,7 @@ input{font-size:18px !important;padding:15px 13px !important;min-height:54px}
 <div id="toast"></div>
 
 <script>
-var API_DEFAULT = '';
+var API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec';
 var API = localStorage.getItem('soken_api') || API_DEFAULT;
 var DRV = JSON.parse(localStorage.getItem('soken_driver') || 'null');
 var JOBS = [];
@@ -102,10 +102,25 @@ var $ = function(s){ return document.querySelector(s); };
 function money(n){ return (Number(n)||0).toLocaleString() + '원'; }
 function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); setTimeout(function(){t.classList.remove('on')},2200); }
 
+function dkey(v){
+  if(!v) return '';
+  var d = new Date(v);
+  if(!isNaN(d.getTime())) return new Date(d.getTime()+9*3600*1000).toISOString().slice(0,10);
+  return String(v).slice(0,10);
+}
+
+function dlabel(v){
+  var k = dkey(v); if(!k) return '';
+  var p = k.split('-'); if(p.length<3) return k;
+  var dt = new Date(k+'T00:00:00+09:00');
+  var w = ['일','월','화','수','목','금','토'][dt.getDay()];
+  return Number(p[1])+'월 '+Number(p[2])+'일 ('+w+')';
+}
+
 function usedOn(date){
   var me = DRV ? DRV.name : '';
   return JOBS.filter(function(x){
-    return (x['기사']||'')===me && String(x['날짜']||'')===String(date||'') &&
+    return (x['기사']||'')===me && dkey(x['날짜'])===dkey(date) &&
            ((x['상태']||'')==='배차'||(x['상태']||'')==='완료');
   }).length;
 }
@@ -126,7 +141,7 @@ function jobCard(j, mine){
   }
   return '<div class="card">' +
     '<div class="row"><div><div class="time">'+(j['시간']||j.time||'')+'</div>' +
-    '<div class="date">'+(j['날짜']||j.date||'')+' · '+(j['구간']||j.area||'')+'</div></div>' +
+    '<div class="date">'+(dlabel(j['날짜']||j.date)||'')+' · '+(j['구간']||j.area||'')+'</div></div>' +
     '<span class="badge '+(mine?'now':'')+'">'+ (mine?'내 배차':st) +'</span></div>' +
     '<div class="route">'+(j['출발']||j.from||'')+' → '+(j['도착']||j.to||'')+
       (j['지역']? ' ('+j['지역']+')':'') + '<br>👤 '+(j['어르신']||j.elder||'')+
