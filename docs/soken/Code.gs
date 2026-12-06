@@ -13,7 +13,30 @@ const HEAD_DRV  = ['이름','연락처','차량','차량번호','권역','가입
 const DAILY_LIMIT = 2;
 const HEAD_SET  = ['월','예약건수','운임합계','수수료합계','기사회원권','기관이용료','총수익','비고'];
 
-function ss_(){ return SS_ID ? SpreadsheetApp.openById(SS_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
+function ss_(){
+  // 1) 코드에 ID를 적었으면 그 문서
+  if (SS_ID) return SpreadsheetApp.openById(SS_ID);
+  // 2) 스크립트 속성에 저장된 ID
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty('SS_ID');
+  if (saved) { try { return SpreadsheetApp.openById(saved); } catch (e) {} }
+  // 3) 없으면 새로 만들고 ID를 저장 (독립 스크립트에서도 동작)
+  const ss = SpreadsheetApp.create('소켄 운영장부');
+  props.setProperty('SS_ID', ss.getId());
+  try {
+    DriveApp.getFileById(ss.getId()).moveTo(DriveApp.getFolderById(DriveApp.getRootFolder().getId()));
+  } catch (e) {}
+  return ss;
+}
+
+function setupOnce(){
+  // 최초 1회 실행: 시트 3개와 헤더 생성 + ID 반환
+  const ss = ss_();
+  sheet_(SHEET_BOOK, HEAD_BOOK);
+  sheet_(SHEET_DRV, HEAD_DRV);
+  sheet_(SHEET_SET, HEAD_SET);
+  return { ok:true, spreadsheetId: ss.getId(), url: ss.getUrl() };
+}
 
 function sheet_(name, head){
   const ss = ss_();
