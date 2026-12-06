@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소켄 백엔드 코드 복사</title>
+<style>
+body{margin:0;background:#0B0B0D;color:#F4EFE4;font-family:'Malgun Gothic',sans-serif;padding:18px}
+h1{font-size:22px;margin:6px 0 6px}
+p{font-size:15px;color:#A9A093;line-height:1.7;margin:0 0 14px}
+button{width:100%;padding:20px;font-size:20px;font-weight:800;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#D2A63C,#B8860B);color:#221A04;margin-bottom:14px}
+button.ok{background:#2E7D4F;color:#fff}
+pre{white-space:pre-wrap;word-break:break-all;background:#16171A;border:1px solid #2A2B31;
+  border-radius:12px;padding:14px;font-size:12px;line-height:1.6;max-height:52vh;overflow:auto;color:#CFC7B8}
+.hint{font-size:14px;color:#8A8273}
+</style></head><body>
+<h1>소켄 백엔드 코드</h1>
+<p>아래 버튼을 누르면 코드 전체가 복사됩니다.<br>Apps Script 편집기에서 <b>Ctrl+A → Delete → Ctrl+V → Ctrl+S</b> 하세요.</p>
+<button id="copy">전체 복사</button>
+<div class="hint" id="msg"></div>
+<pre id="code">불러오는 중…</pre>
+<script>
+var raw='';
+fetch('Code.gs?x='+Date.now()).then(function(r){return r.text()}).then(function(t){
+  raw=t; document.getElementById('code').textContent=t;
+  document.getElementById('msg').textContent='코드 '+t.length+'자 준비됨';
+}).catch(function(e){ document.getElementById('code').textContent='불러오기 실패: '+e; });
+document.getElementById('copy').onclick=function(){
+  var b=this;
+  function done(){ b.textContent='복사 완료 ✓'; b.classList.add('ok'); setTimeout(function(){b.textContent='전체 복사';b.classList.remove('ok')},2200); }
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(raw).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=raw; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ alert('복사가 안 되면 코드를 직접 선택해 복사하세요'); }
+    document.body.removeChild(ta);
+  }
+};
+</script></body></html>
