@@ -75,6 +75,14 @@ var $ = function(s){ return document.querySelector(s); };
 function money(n){ return (Number(n)||0).toLocaleString() + '원'; }
 function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); setTimeout(function(){t.classList.remove('on')},2200); }
 
+function usedOn(date){
+  var me = DRV ? DRV.name : '';
+  return JOBS.filter(function(x){
+    return (x['기사']||'')===me && String(x['날짜']||'')===String(date||'') &&
+           ((x['상태']||'')==='배차'||(x['상태']||'')==='완료');
+  }).length;
+}
+
 function jobCard(j, mine){
   var fare = Number(j['운임']||j.fare||0);
   var fee  = Number(j['예약금']||j.fee||0);
@@ -84,7 +92,10 @@ function jobCard(j, mine){
   if (mine) {
     acts = '<button class="btn" data-id="'+ (j.id||j['id']) +'" data-do="done">운행 완료</button>';
   } else {
-    acts = '<button class="btn" data-id="'+ (j.id||j['id']) +'" data-do="take">이 건 수락</button>';
+    var used = usedOn(j['날짜']);
+    var full = used >= 2;
+    acts = '<button class="btn" data-id="'+ (j.id||j['id']) +'" data-do="take"'+(full?' disabled':'')+'>'+(full?'이 날짜 2건 마감':'이 건 수락')+'</button>' +
+           '<div class="hint" style="margin:8px 0 0">이 날짜 내 배차 '+used+' / 2</div>';
   }
   return '<div class="card">' +
     '<div class="row"><div><div class="time">'+(j['시간']||j.time||'')+'</div>' +
@@ -103,7 +114,8 @@ function regCard(){
     '<div class="meta" style="margin:8px 0 10px">등록하면 배차 목록을 받을 수 있습니다.</div>' +
     '<input id="rName" placeholder="성함" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4;margin-bottom:8px">' +
     '<input id="rPhone" placeholder="연락처 010-0000-0000" inputmode="tel" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4;margin-bottom:8px">' +
-    '<input id="rCar" placeholder="차량 (예: 카니발)" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4">' +
+    '<input id="rCar" placeholder="차량 (예: 카니발)" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4;margin-bottom:8px">' +
+    '<input id="rPlate" placeholder="차량번호 (예: 12가 3456)" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4">' +
     '<button class="btn" id="rSave">등록하고 배차 받기</button></div>';
 }
 
@@ -111,13 +123,14 @@ function renderOpen(){
   var box=$('#v-open');
   if(!DRV){ box.innerHTML = regCard(); 
     $('#rSave').onclick=function(){
-      var n=$('#rName').value.trim(), ph=$('#rPhone').value.trim(), car=$('#rCar').value.trim();
+      var n=$('#rName').value.trim(), ph=$('#rPhone').value.trim(), car=$('#rCar').value.trim(), plate=$('#rPlate').value.trim().toUpperCase();
       if(!n || ph.replace(/\D/g,'').length<9){ toast('성함과 연락처를 확인해 주세요'); return; }
-      DRV={name:n,phone:ph,car:car||'차량 미등록'};
+      if(!plate || plate.replace(/\s/g,'').length<6){ toast('차량번호를 정확히 입력해 주세요'); return; }
+      DRV={name:n,phone:ph,car:car||'차량 미등록',carNo:plate};
       localStorage.setItem('soken_driver', JSON.stringify(DRV));
       $('#me').textContent=n+' 기사님';
       if(API){ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({action:'registerDriver',payload:{name:n,phone:ph,car:DRV.car,zone:'서울'}})}).catch(function(){}); }
+        body:JSON.stringify({action:'registerDriver',payload:{name:n,phone:ph,car:DRV.car,carNo:plate,zone:'서울'}})}).catch(function(){}); }
       toast('등록되었습니다'); load();
     };
     return;
@@ -154,7 +167,7 @@ function bind(){
         body:JSON.stringify({action: act==='take'?'acceptJob':'updateStatus',
           payload: act==='take'? {id:id, driver:DRV.name} : {id:id, status:'완료'}})})
       .then(function(r){return r.json()}).then(function(d){
-        if(!d.ok){ toast('이미 다른 기사가 수락했습니다'); }
+        if(!d.ok){ toast(d.error || '수락하지 못했습니다'); }
         else { toast(act==='take'?'배차되었습니다':'완료 처리되었습니다'); }
         load();
       }).catch(function(){ toast('연결 실패'); b.disabled=false; });
