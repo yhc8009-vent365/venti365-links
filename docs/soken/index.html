@@ -199,6 +199,10 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       <h3>이동 일정</h3>
       <div class="field"><label>출발지</label><input id="from" placeholder="예: 서울 송파구 잠실동 자택"></div>
       <div class="field"><label>도착지</label><input id="to" placeholder="예: 서울아산병원"></div>
+      <div class="row2">
+        <div class="field"><label>보호자 성함</label><input id="gName" placeholder="예: 김영수"></div>
+        <div class="field"><label>보호자 연락처</label><input id="gPhone" placeholder="010-0000-0000" inputmode="tel"></div>
+      </div>
       <div class="field" id="fRegion" style="display:none">
         <label>지방 목적지</label>
         <select id="region">
@@ -408,6 +412,13 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
   var selected = elders.length ? elders[0].id : null;
   var area = '서울 시내';
 
+  var API_BASE = localStorage.getItem('soken_api') || '';
+  function apiPost(action, payload){
+    if (!API_BASE) return Promise.resolve(null);
+    return fetch(API_BASE, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action: action, payload: payload }) }).then(function(r){ return r.json(); }).catch(function(){ return null; });
+  }
+
   var tEl = $('#toast'), tTimer;
   function toast(msg) {
     tEl.textContent = msg; tEl.classList.add('on');
@@ -529,6 +540,9 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     var from = $('#from').value.trim(), to = $('#to').value.trim();
     var date = $('#date').value, time = $('#time').value;
     if (!from || !to) { toast('출발지와 도착지를 입력해 주세요'); return; }
+    var gName = $('#gName') ? $('#gName').value.trim() : '';
+    var gPhone = $('#gPhone') ? $('#gPhone').value.trim() : '';
+    if (gPhone.replace(/\D/g,'').length < 9) { toast('보호자 연락처를 입력해 주세요'); return; }
     if (!date || !time) { toast('날짜와 시간을 선택해 주세요'); return; }
 
     var e = elders.filter(function (x) { return x.id === selected; })[0];
@@ -547,6 +561,10 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       status: '확정', at: new Date().toISOString()
     });
     save('vc_bookings', bookings);
+    apiPost('createBooking', { guardian:gName, phone:gPhone, elder:e.name, area:area,
+      region: area === '서울 시내' ? '' : $('#region').value, from:from, to:to,
+      date:date, time:time, hours:hours, fare:(RATES[area]||{})[hours]||0, fee:calcQuote().fee,
+      assist:$('#assist').value, needs:chipVals($('#needs')), memo:$('#memo').value.trim() });
     renderList(); renderJobs(); renderOrg(); refreshDrivers();
     $('#from').value = ''; $('#to').value = ''; $('#memo').value = '';
     $$('#needs .chip').forEach(function (c) { c.classList.remove('on'); });
@@ -644,6 +662,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       if (p.replace(/\D/g, '').length < 9) { toast('연락처를 확인해 주세요'); return; }
       driver = { name: n, phone: p, car: $('#dCar').value.trim() || '차량 미등록', zone: $('#dZone').value };
       save('vc_driver', driver);
+      apiPost('registerDriver', { name:n, phone:p, car:driver.car, zone:driver.zone });
       renderDriverCard(); renderJobs();
       toast('등록 완료 · 배차를 확인하세요');
     });
