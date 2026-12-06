@@ -125,6 +125,12 @@ function usedOn(date){
   }).length;
 }
 
+function tlabel(v){
+  var t = String(v||'');
+  var m = t.match(/^(\d{1,2}):(\d{2})/);
+  return m ? (('0'+m[1]).slice(-2)+':'+m[2]) : '';
+}
+
 function jobCard(j, mine){
   var fare = Number(j['운임']||j.fare||0);
   var fee  = Number(j['예약금']||j.fee||0);
