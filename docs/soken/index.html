@@ -516,7 +516,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     if (pb && !pb.disabled) pb.textContent = fare ? '예약금 ' + fee.toLocaleString() + '원 결제' : '예약금 결제';
     var note = $('#rateNote');
     if (note) note.textContent = (area === '서울 시내' ? '서울 시내' : '서울 → 지방 왕복') +
-      ' · ' + hours + '시간 기준 · 대기 30분 포함';
+      ' · ' + hours + '시간 ' + (fare ? fare.toLocaleString() + '원' : '상담 후 확정') + ' · 대기 30분 포함';
     return { fare: fare, fee: fee };
   }
 
