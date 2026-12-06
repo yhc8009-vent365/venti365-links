@@ -1,5 +1,5 @@
 /**
- * 소켓(SOKEN) 예약·배차 백엔드 — Google Apps Script
+ * 소켄(SOKEN) 예약·배차 백엔드 — Google Apps Script
  * 시트: 예약 / 기사 / 정산
  * 배포: 웹앱(모든 사용자) → URL을 앱의 API_BASE 에 넣는다.
  */
@@ -49,7 +49,7 @@ function createBooking_(p){
   const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
   const id = 'B' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyMMddHHmmss') + Math.floor(Math.random()*90+10);
   const row = [id, now_(), p.guardian||'', p.phone||'', p.elder||'', p.area||'', p.region||'', p.from||'', p.to||'',
-               p.date||'', p.time||'', p.hours||'', p.fare||0, p.fee||0, p.deposit||20000,
+               p.date||'', p.time||'', p.hours||'', p.fare||0, p.fee||0, p.fee||0,
                p.assist||'', (p.needs||[]).join('/'), p.memo||'', '', '접수', now_()];
   sh.appendRow(row);
   return { ok:true, id:id };
