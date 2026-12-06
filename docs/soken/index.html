@@ -492,7 +492,7 @@ nav button{padding:9px 0}
   var selected = elders.length ? elders[0].id : null;
   var area = '서울 시내';
 
-  var API_BASE = localStorage.getItem('soken_api') || '';
+  var API_BASE = localStorage.getItem('soken_api') || 'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec';
   function apiPost(action, payload){
     if (!API_BASE) return Promise.resolve(null);
     return fetch(API_BASE, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
