@@ -62,6 +62,7 @@ function doPost(e){
   try {
     if (action === 'createBooking') return json_(createBooking_(p));
     if (action === 'registerDriver') return json_(registerDriver_(p));
+    if (action === 'approveDriver') return json_(approveDriver_(p));
     if (action === 'acceptJob') return json_(acceptJob_(p));
     if (action === 'updateStatus') return json_(updateStatus_(p));
     if (action === 'cancelBooking') return json_(updateStatus_({ id:p.id, status:'취소' }));
@@ -106,10 +107,49 @@ function registerDriver_(p){
   return { ok:true };
 }
 
+function drvStatusCol_(sh){
+  const head = sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getValues()[0].map(String);
+  const i = head.indexOf('상태');
+  return i >= 0 ? i+1 : 7;
+}
+
+function driverStatus_(name){
+  const sh = sheet_(SHEET_DRV, HEAD_DRV);
+  ensureDrvHeader_(sh);
+  const col = drvStatusCol_(sh);
+  const data = sh.getDataRange().getValues();
+  for (let i=1;i<data.length;i++){
+    if (String(data[i][0]||'') === String(name||'')) return String(data[i][col-1]||'');
+  }
+  return '';
+}
+
+function approveDriver_(p){
+  const sh = sheet_(SHEET_DRV, HEAD_DRV);
+  ensureDrvHeader_(sh);
+  const col = drvStatusCol_(sh);
+  const phone = String(p.phone||'').replace(/\D/g,'');
+  const name = String(p.name||'');
+  const data = sh.getDataRange().getValues();
+  for (let i=1;i<data.length;i++){
+    const samePhone = phone && String(data[i][1]||'').replace(/\D/g,'') === phone;
+    const sameName = name && String(data[i][0]||'') === name;
+    if (samePhone || sameName){
+      sh.getRange(i+1, col).setValue(p.status||'승인');
+      return { ok:true, name:String(data[i][0]||'') };
+    }
+  }
+  return { ok:false, error:'기사를 찾을 수 없습니다' };
+}
+
 function acceptJob_(p){
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return { ok:false, error:'잠시 후 다시 시도해 주세요' };
   try {
+    const dstat = driverStatus_(p.driver);
+    if (dstat && dstat !== '승인') {
+      return { ok:false, error:'관리자 승인 후 배차할 수 있습니다 (현재: '+dstat+')' };
+    }
     const sh = sheet_(SHEET_BOOK, HEAD_BOOK);
     const data = sh.getDataRange().getValues();
     for (let i=1;i<data.length;i++){
