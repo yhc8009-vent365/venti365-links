@@ -76,6 +76,10 @@ function createBooking_(p){
                p.date||'', p.time||'', p.hours||'', p.fare||0, p.fee||0, p.fee||0,
                p.assist||'', (p.needs||[]).join('/'), p.memo||'', '', '접수', now_()];
   sh.appendRow(row);
+  const r = sh.getLastRow();
+  sh.getRange(r, 10, 1, 2).setNumberFormat('@');   // 날짜·시간은 글자로 고정
+  sh.getRange(r, 10).setValue(String(p.date||''));
+  sh.getRange(r, 11).setValue(String(p.time||''));
   return { ok:true, id:id };
 }
 
@@ -169,7 +173,15 @@ function readAll_(name, head){
   const h = v[0];
   return v.slice(1).map(row=>{
     const o = {};
-    h.forEach((k,i)=> o[k] = row[i]);
+    h.forEach((k,i)=>{
+      let x = row[i];
+      if (x instanceof Date){
+        if (k === '날짜') x = Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd');
+        else if (k === '시간') x = Utilities.formatDate(x, 'Asia/Seoul', 'HH:mm');
+        else x = Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+      }
+      o[k] = x;
+    });
     return o;
   });
 }
