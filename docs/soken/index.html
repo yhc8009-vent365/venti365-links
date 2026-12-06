@@ -173,7 +173,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
 <div class="app">
   <header>
     <div class="logo">SO<i>KEN</i><small>소켄 · 프라이빗 케어</small></div>
-    <a class="tel" href="tel:010-8622-0611">상담 010-8622-0611</a>
+    <button class="tel" id="openInquiry">상담 접수</button>
   </header>
 
   <section class="view on" id="v-book">
@@ -218,6 +218,12 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     </div>
 
     <div class="card">
+      <h3>이용 시간</h3>
+      <div class="seg" id="segHours"></div>
+      <p class="hintline" id="rateNote">대기 30분 포함 · 통행료·주차비 별도</p>
+    </div>
+
+    <div class="card">
       <h3>동행 범위</h3>
       <div class="field">
         <select id="assist">
@@ -246,11 +252,12 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     <div class="card">
       <h3>예약금</h3>
       <div class="paybox">
-        <div class="prow"><span>예상 요금</span><b id="estFare">상담 후 확정</b></div>
-        <div class="prow"><span>예약금</span><b>20,000원</b></div>
+        <div class="prow"><span>예상 운임</span><b id="estFare">—</b></div>
+        <div class="prow"><span>예약 수수료 5%</span><b id="estFee">—</b></div>
+        <div class="prow"><span>예약금 (선납)</span><b>20,000원</b></div>
         <div class="prow"><span>결제 상태</span><b id="payState">결제 전</b></div>
       </div>
-      <p class="hintline">예약금은 운행 후 총액에서 차감됩니다. 24시간 전 취소 시 전액 환불합니다.</p>
+      <p class="hintline">예약금은 수수료 선납금입니다. 운행 후 수수료와 정산하고 차액은 환불됩니다. 24시간 전 취소 시 전액 환불합니다.</p>
       <button class="btn ghost" id="payDeposit" style="margin-top:12px">예약금 20,000원 결제</button>
     </div>
 
@@ -312,6 +319,15 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
     </div>
     <div id="orgList"></div>
     <div class="org">
+      <h2>정기 이용 (기관)</h2>
+      <p>월 8회 · 회당 120,000원 (3시간 기준) · 월 960,000원</p>
+      <ul>
+        <li>정기 배차 등록 (예: 매주 화·목 09:30)</li>
+        <li>월 단위 정산 · 건별 결제 없음</li>
+        <li>담당자 계정 여러 개 발급</li>
+      </ul>
+    </div>
+    <div class="org">
       <h2>기관 제휴 안내</h2>
       <p>입소자·환자 이동을 기관 단위로 위탁받습니다. 담당자가 예약을 올리고, 이동 결과를 한 화면에서 확인합니다.</p>
       <ul>
@@ -322,7 +338,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       </ul>
       <div class="btnrow" style="margin:16px 0 0">
         <a class="btn ghost" style="display:block;text-align:center;text-decoration:none;line-height:38px"
-           href="tel:010-8622-0611">제휴 문의</a>
+           href="#" id="orgInquiry">제휴 문의</a>
       </div>
     </div>
     <div style="height:20px"></div>
@@ -347,6 +363,18 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
         <span>파트너</span></button>
     </div>
   </nav>
+</div>
+<div id="inq" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80;align-items:center;justify-content:center;padding:18px">
+  <div style="background:#15130F;border:1px solid #3A342A;border-radius:16px;padding:20px;width:100%;max-width:360px">
+    <h3 style="margin:0 0 14px;font-size:17px;color:#F3EDE1">상담 접수</h3>
+    <div class="field"><label>성함</label><input id="iqName" placeholder="성함"></div>
+    <div class="field"><label>연락처</label><input id="iqPhone" placeholder="010-0000-0000" inputmode="tel"></div>
+    <div class="field"><label>문의 내용</label><textarea id="iqMsg" placeholder="예: 어머니 투석 이동 문의"></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn ghost" id="iqCancel" style="flex:1">닫기</button>
+      <button class="btn primary" id="iqSend" style="flex:2">접수</button>
+    </div>
+  </div>
 </div>
 <div id="toast"></div>
 
@@ -394,6 +422,8 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       $('#to').placeholder = '예: 서울아산병원';
     }
     updateReturn();
+    hours = local ? 3 : 4;
+    renderHours();
   }
   function updateReturn() {
     var rt = area !== '서울 시내' && $('#trip').value === '왕복';
@@ -433,6 +463,38 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
   chipToggle($('#needs')); chipToggle($('#fNeeds'));
   function chipVals(box) { return $$('.chip.on', box).map(function (c) { return c.dataset.v; }); }
 
+  var RATES = { '서울 시내': {3:140000, 5:220000, 8:330000}, '서울 → 지방': {4:260000, 8:480000} };
+  var hours = 3;
+  function renderHours(){
+    var box = $('#segHours');
+    if (!box) return;
+    var opts = Object.keys(RATES[area]).map(Number);
+    box.innerHTML = opts.map(function(h){
+      return '<button class="' + (h===hours?'on':'') + '" data-h="' + h + '">' + h + '시간</button>';
+    }).join('');
+    $$('#segHours button').forEach(function(b){
+      b.addEventListener('click', function(){
+        hours = Number(b.dataset.h);
+        $$('#segHours button').forEach(function(x){ x.classList.toggle('on', x===b); });
+        calcQuote();
+      });
+    });
+    calcQuote();
+  }
+  function calcQuote(){
+    var fare = (RATES[area] && RATES[area][hours]) ? RATES[area][hours] : 0;
+    var fee = Math.round(fare * 0.05);
+    if (fee && fee < 3000) fee = 3000;
+    if (fee > 20000) fee = 20000;
+    var fEl = $('#estFare'), feeEl = $('#estFee');
+    if (fEl) fEl.textContent = fare ? fare.toLocaleString() + '원' : '상담 후 확정';
+    if (feeEl) feeEl.textContent = fare ? fee.toLocaleString() + '원' : '—';
+    var note = $('#rateNote');
+    if (note) note.textContent = (area === '서울 시내' ? '서울 시내' : '서울 → 지방 왕복') +
+      ' · ' + hours + '시간 기준 · 대기 30분 포함';
+    return { fare: fare, fee: fee };
+  }
+
   var DEPOSIT = 20000;
   var depositPaid = false;
   $('#payDeposit').addEventListener('click', function () {
@@ -465,6 +527,7 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       assist: $('#assist').value, needs: chipVals($('#needs')),
       memo: $('#memo').value.trim(),
       preferDriver: $('#preferDriver').value || '',
+      hours: hours, fare: (RATES[area]||{})[hours] || 0, fee: calcQuote().fee,
       deposit: DEPOSIT, depositPaid: true,
       status: '확정', at: new Date().toISOString()
     });
@@ -500,7 +563,9 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
         '<div class="when">' + b.date + ' ' + b.time + trip + '</div></div>' +
         '<span class="' + badgeOf(b.status) + '">' + b.status + '</span></div>' +
         '<div class="route">' + b.area + (b.region ? ' · ' + b.region : '') + '<br>' +
-        b.from + ' → ' + b.to + '<br>' + b.assist + needs +
+        b.from + ' → ' + b.to + (b.hours ? ' · ' + b.hours + '시간' : '') + '<br>' +
+        (b.fare ? '운임 ' + b.fare.toLocaleString() + '원 · 수수료 ' + (b.fee||0).toLocaleString() + '원 · ' : '') +
+        b.assist + needs +
         (b.memo ? '<br>“' + b.memo + '”' : '') + '</div></div>';
     }).join('');
   }
@@ -666,10 +731,26 @@ nav span{font-size:9.5px;font-weight:700;letter-spacing:.02em}
       names.map(function (n) { return '<option>' + n + '</option>'; }).join('');
   }
 
+  var inq = $('#inq');
+  function openInq(){ if (inq) { inq.style.display = 'flex'; } }
+  function closeInq(){ if (inq) { inq.style.display = 'none'; } }
+  if ($('#openInquiry')) $('#openInquiry').addEventListener('click', openInq);
+  if ($('#orgInquiry')) $('#orgInquiry').addEventListener('click', function(e){ e.preventDefault(); openInq(); });
+  if ($('#iqCancel')) $('#iqCancel').addEventListener('click', closeInq);
+  if ($('#iqSend')) $('#iqSend').addEventListener('click', function(){
+    var n = $('#iqName').value.trim(), ph = $('#iqPhone').value.trim();
+    if (!n || ph.replace(/\D/g,'').length < 9) { toast('성함과 연락처를 확인해 주세요'); return; }
+    var list = load('vc_inq', []);
+    list.unshift({ name:n, phone:ph, msg:$('#iqMsg').value.trim(), at:new Date().toISOString() });
+    save('vc_inq', list);
+    closeInq(); toast('상담 접수가 완료되었습니다');
+    $('#iqName').value=''; $('#iqPhone').value=''; $('#iqMsg').value='';
+  });
+
   var d = new Date(); d.setDate(d.getDate() + 1);
   $('#date').value = d.toISOString().slice(0, 10);
   $('#time').value = '09:30';
-  renderElders(); renderList(); renderFamily(); renderJobs(); renderOrg(); refreshDrivers();
+  renderElders(); renderList(); renderFamily(); renderJobs(); renderOrg(); refreshDrivers(); renderHours();
 })();
 </script>
 </body>
