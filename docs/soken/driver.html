@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="manifest" href="manifest-driver.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>소켄 기사</title>
+<style>
+:root{--bg:#0B0B0D;--panel:#16171A;--line:rgba(184,134,11,.25);--gold:#B8860B;--gold2:#D2A63C;--ink:#F4EFE4;--muted:#A9A093}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic',sans-serif;padding-bottom:76px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.logo{font-size:18px;font-weight:800;letter-spacing:.5px}
+.logo i{color:var(--gold2);font-style:normal}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+.me{font-size:12px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 16px;background:var(--panel);padding:5px;border-radius:12px;border:1px solid rgba(255,255,255,.07)}
+.seg button{padding:10px 4px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);background:transparent;border:0}
+.seg button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04}
+main{padding:14px 16px 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.time{font-size:19px;font-weight:800}
+.date{font-size:12px;color:var(--muted)}
+.route{font-size:13px;color:#D6CFC1;line-height:1.6;margin-top:8px}
+.meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.money{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed #2E2F35;font-size:13px}
+.money b{color:#E9C979}
+.btn{width:100%;border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:800;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04;margin-top:12px}
+.btn.ghost{background:#23242A;color:var(--ink);font-weight:700}
+.btn:disabled{opacity:.5}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:36px 10px;line-height:1.7}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;background:#2A2B31;color:#C9C2B4}
+.badge.now{background:#3A2F14;color:#E9C979}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#101114;border-top:1px solid #23242A;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:700;padding:6px}
+nav button.on{color:#E9C979}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#23242A;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:10px 0}
+</style></head>
+<body>
+<header>
+  <div class="logo">소<i>켄</i> 기사<small>배차 목록에서 원하는 건을 선택하세요</small></div>
+  <div class="me" id="me">미등록</div>
+</header>
+
+<div class="seg" id="tabs">
+  <button class="on" data-t="open">배차 목록</button>
+  <button data-t="mine">내 배차</button>
+  <button data-t="earn">수익</button>
+</div>
+
+<main>
+  <div id="v-open"></div>
+  <div id="v-mine" style="display:none"></div>
+  <div id="v-earn" style="display:none"></div>
+</main>
+
+<nav>
+  <button class="on" data-n="open">배차</button>
+  <button data-n="mine">내 배차</button>
+  <button data-n="earn">수익</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+var API_DEFAULT = '';
+var API = localStorage.getItem('soken_api') || API_DEFAULT;
+var DRV = JSON.parse(localStorage.getItem('soken_driver') || 'null');
+var JOBS = [];
+var $ = function(s){ return document.querySelector(s); };
+
+function money(n){ return (Number(n)||0).toLocaleString() + '원'; }
+function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); setTimeout(function(){t.classList.remove('on')},2200); }
+
+function jobCard(j, mine){
+  var fare = Number(j['운임']||j.fare||0);
+  var fee  = Number(j['예약금']||j.fee||0);
+  var net  = Math.max(0, fare - fee);
+  var st   = j['상태']||j.status||'접수';
+  var acts = '';
+  if (mine) {
+    acts = '<button class="btn" data-id="'+ (j.id||j['id']) +'" data-do="done">운행 완료</button>';
+  } else {
+    acts = '<button class="btn" data-id="'+ (j.id||j['id']) +'" data-do="take">이 건 수락</button>';
+  }
+  return '<div class="card">' +
+    '<div class="row"><div><div class="time">'+(j['시간']||j.time||'')+'</div>' +
+    '<div class="date">'+(j['날짜']||j.date||'')+' · '+(j['구간']||j.area||'')+'</div></div>' +
+    '<span class="badge '+(mine?'now':'')+'">'+ (mine?'내 배차':st) +'</span></div>' +
+    '<div class="route">'+(j['출발']||j.from||'')+' → '+(j['도착']||j.to||'')+
+      (j['지역']? ' ('+j['지역']+')':'') + '<br>👤 '+(j['어르신']||j.elder||'')+
+      (j['동행범위']? ' · '+j['동행범위']:'') + '</div>' +
+    (j['메모']? '<div class="meta">메모: '+j['메모']+'</div>':'') +
+    '<div class="money"><span>운임 '+money(fare)+'</span><b>내 수입 '+money(net)+'</b></div>' +
+    acts + '</div>';
+}
+
+function regCard(){
+  return '<div class="card"><div class="row"><b>기사 등록</b><span class="badge">1회만</span></div>' +
+    '<div class="meta" style="margin:8px 0 10px">등록하면 배차 목록을 받을 수 있습니다.</div>' +
+    '<input id="rName" placeholder="성함" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4;margin-bottom:8px">' +
+    '<input id="rPhone" placeholder="연락처 010-0000-0000" inputmode="tel" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4;margin-bottom:8px">' +
+    '<input id="rCar" placeholder="차량 (예: 카니발)" style="width:100%;padding:11px;border-radius:9px;border:1px solid #2A2B31;background:#101114;color:#F4EFE4">' +
+    '<button class="btn" id="rSave">등록하고 배차 받기</button></div>';
+}
+
+function renderOpen(){
+  var box=$('#v-open');
+  if(!DRV){ box.innerHTML = regCard(); 
+    $('#rSave').onclick=function(){
+      var n=$('#rName').value.trim(), ph=$('#rPhone').value.trim(), car=$('#rCar').value.trim();
+      if(!n || ph.replace(/\D/g,'').length<9){ toast('성함과 연락처를 확인해 주세요'); return; }
+      DRV={name:n,phone:ph,car:car||'차량 미등록'};
+      localStorage.setItem('soken_driver', JSON.stringify(DRV));
+      $('#me').textContent=n+' 기사님';
+      if(API){ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'registerDriver',payload:{name:n,phone:ph,car:DRV.car,zone:'서울'}})}).catch(function(){}); }
+      toast('등록되었습니다'); load();
+    };
+    return;
+  }
+  if(!JOBS.length){ box.innerHTML='<div class="empty">지금은 대기 중인 배차가 없습니다.<br>새로고침을 눌러보세요.</div>'; return; }
+  box.innerHTML = JOBS.map(function(j){ return jobCard(j,false); }).join('') +
+    '<button class="btn ghost" id="reload">새로고침</button><div class="hint">수락하면 다른 기사에게는 보이지 않습니다.</div>';
+  bind();
+}
+
+function renderMine(){
+  var mine = JOBS.filter(function(j){ return (j['기사']||'') && DRV && (j['기사']||'') === DRV.name; });
+  $('#v-mine').innerHTML = mine.length ? mine.map(function(j){ return jobCard(j,true); }).join('')
+    : '<div class="empty">수락한 배차가 없습니다.</div>';
+  bind();
+}
+
+function renderEarn(){
+  var mine = JOBS.filter(function(j){ return DRV && (j['기사']||'')===DRV.name && (j['상태']||'')==='완료'; });
+  var total=0; mine.forEach(function(j){ total += Math.max(0, Number(j['운임']||0)-Number(j['예약금']||0)); });
+  $('#v-earn').innerHTML = '<div class="card"><div class="row"><span>이번 달 완료</span><b>'+mine.length+'건</b></div>' +
+    '<div class="money"><span>수입 합계</span><b>'+money(total)+'</b></div></div>' +
+    '<div class="hint">수입 = 운임 − 예약금</div>';
+}
+
+function bind(){
+  document.querySelectorAll('[data-do]').forEach(function(b){
+    b.onclick = function(){
+      if(!DRV){ toast('먼저 기사 등록을 해주세요'); return; }
+      var id=b.dataset.id, act=b.dataset.do;
+      b.disabled=true; b.textContent='처리 중…';
+      if(!API){ toast('데모 모드입니다 — 서버 연결 후 실제 배차됩니다'); b.disabled=false; b.textContent = act==='take'?'이 건 수락':'운행 완료'; return; }
+      fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action: act==='take'?'acceptJob':'updateStatus',
+          payload: act==='take'? {id:id, driver:DRV.name} : {id:id, status:'완료'}})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(!d.ok){ toast('이미 다른 기사가 수락했습니다'); }
+        else { toast(act==='take'?'배차되었습니다':'완료 처리되었습니다'); }
+        load();
+      }).catch(function(){ toast('연결 실패'); b.disabled=false; });
+    };
+  });
+  var rb=$('#reload'); if(rb) rb.onclick=load;
+}
+
+function load(){
+  if(!API){ renderOpen(); renderMine(); renderEarn(); return; }
+  fetch(API+'?action=list&t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok) throw new Error();
+    JOBS = (d.bookings||[]).filter(function(j){ return (j['상태']||'')!=='취소'; });
+    renderOpen(); renderMine(); renderEarn();
+  }).catch(function(){ toast('목록을 불러오지 못했습니다'); });
+}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x.dataset.n===b.dataset.t)});
+    ['open','mine','earn'].forEach(function(k){ $('#v-'+k).style.display = (k===b.dataset.t?'block':'none'); });
+  };
+});
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick=function(){ var t=document.querySelector('#tabs button[data-t="'+b.dataset.n+'"]'); if(t) t.click(); };
+});
+
+if(DRV){ $('#me').textContent = DRV.name + ' 기사님'; }
+if(!API){ document.body.insertAdjacentHTML('afterbegin','<div class="hint" style="padding:8px 16px 0">데모 모드 — 앱 설정에서 서버 주소를 넣으면 실제 배차가 됩니다</div>'); }
+load();
+setInterval(load, 60000);
+</script>
+</body></html>
