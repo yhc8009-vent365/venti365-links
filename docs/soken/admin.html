@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소켓 관리자 — 예약·배차</title>
+<style>
+:root{--bg:#0B0B0D;--panel:#16171A;--line:rgba(184,134,11,.25);--gold:#B8860B;--ink:#F4EFE4;--muted:#A9A093}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic',sans-serif;padding:18px 14px 40px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px}
+input,button{font-family:inherit;font-size:13px}
+input{flex:1;background:#101114;border:1px solid #2A2B31;color:var(--ink);border-radius:9px;padding:10px}
+button{border:0;border-radius:9px;padding:10px 12px;font-weight:700;background:linear-gradient(135deg,#D2A63C,#B8860B);color:#221A04}
+button.ghost{background:#23242A;color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:19px;color:#E9C979}
+.stat span{font-size:11px;color:var(--muted)}
+.item{background:var(--panel);border:1px solid #23242A;border-radius:12px;padding:12px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.who{font-weight:700}
+.st{font-size:11px;padding:3px 8px;border-radius:999px;background:#2A2B31;color:#C9C2B4}
+.st.접수{background:#3A2F14;color:#E9C979}.st.배차{background:#16303A;color:#7FD4E8}
+.st.완료{background:#14321F;color:#7BE0A6}.st.취소{background:#3A1A1A;color:#E88}
+.line{font-size:12.5px;color:#CFC8BA;line-height:1.6}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{padding:7px 10px;font-size:12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+</style></head>
+<body>
+<h1>소켓 관리자</h1>
+<div class="sub">예약 접수 → 배차 → 완료. 시트와 실시간 연동.</div>
+
+<div class="card">
+  <div class="row">
+    <input id="api" placeholder="Apps Script 웹앱 URL을 붙여넣기">
+    <button id="save">연결</button>
+  </div>
+  <div class="hint" id="state" style="margin-top:8px">연결되지 않음 — URL을 넣어주세요.</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><b id="sAll">-</b><span>전체</span></div>
+  <div class="stat"><b id="sWait">-</b><span>배차 대기</span></div>
+  <div class="stat"><b id="sDone">-</b><span>완료</span></div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button id="reload" style="flex:1">새로고침</button>
+    <button id="today" class="ghost" style="flex:1">오늘만</button>
+  </div>
+</div>
+
+<div id="list"></div>
+
+<script>
+var API = localStorage.getItem('soken_admin_api') || '';
+var ALL = [], TODAY = false;
+var $ = function(s){return document.querySelector(s)};
+
+function money(n){ return (Number(n)||0).toLocaleString()+'원'; }
+function setState(t, ok){ var e=$('#state'); e.textContent=t; e.style.color = ok?'#7BE0A6':'#A9A093'; }
+
+async function load(){
+  if(!API){ setState('연결되지 않음 — Apps Script 웹앱 URL을 넣어주세요.'); return; }
+  setState('불러오는 중…');
+  try{
+    var r = await fetch(API + '?action=list&t=' + Date.now());
+    var d = await r.json();
+    if(!d.ok) throw new Error(d.error||'오류');
+    ALL = d.bookings || [];
+    setState('연결됨 · ' + ALL.length + '건', true);
+    render();
+  }catch(e){ setState('연결 실패: ' + e.message); }
+}
+
+function render(){
+  var rows = ALL.slice().reverse();
+  if (TODAY){
+    var t = new Date().toISOString().slice(0,10).replace(/-/g,'');
+    rows = rows.filter(function(r){ return String(r['날짜']||'').replace(/-/g,'') === t; });
+  }
+  $('#sAll').textContent = ALL.length;
+  $('#sWait').textContent = ALL.filter(function(r){ return r['상태']==='접수' }).length;
+  $('#sDone').textContent = ALL.filter(function(r){ return r['상태']==='완료' }).length;
+
+  if(!rows.length){ $('#list').innerHTML = '<div class="card hint">예약이 없습니다.</div>'; return; }
+
+  $('#list').innerHTML = rows.map(function(r){
+    var st = r['상태']||'접수';
+    return '<div class="item">' +
+      '<div class="top"><div class="who">' + (r['어르신']||'-') + ' · ' + (r['보호자']||'') + '</div>' +
+      '<span class="st ' + st + '">' + st + '</span></div>' +
+      '<div class="line">' + (r['구간']||'') + ' · ' + (r['날짜']||'') + ' ' + (r['시간']||'') + ' · ' + (r['시간수']||'-') + '시간<br>' +
+      (r['출발']||'') + ' → ' + (r['도착']||'') + (r['지역'] ? ' ('+r['지역']+')' : '') + '<br>' +
+      '운임 ' + money(r['운임']) + ' · 수수료 ' + money(r['수수료']) + ' · 예약금 ' + money(r['예약금']) + '<br>' +
+      (r['연락처']||'') + (r['기사'] ? ' · 담당 ' + r['기사'] : '') +
+      (r['메모'] ? '<br>메모: ' + r['메모'] : '') + '</div>' +
+      '<div class="acts">' +
+        '<button class="ghost" data-id="' + r['id'] + '" data-st="배차">배차</button>' +
+        '<button class="ghost" data-id="' + r['id'] + '" data-st="완료">완료</button>' +
+        '<button class="ghost" data-id="' + r['id'] + '" data-st="취소">취소</button>' +
+      '</div></div>';
+  }).join('');
+
+  document.querySelectorAll('.acts button').forEach(function(b){
+    b.addEventListener('click', async function(){
+      var id=b.dataset.id, st=b.dataset.st;
+      b.disabled=true; b.textContent='…';
+      try{
+        await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({action:'updateStatus',payload:{id:id,status:st}})});
+        await load();
+      }catch(e){ alert('실패: '+e.message); b.disabled=false; }
+    });
+  });
+}
+
+$('#save').addEventListener('click', function(){
+  API = $('#api').value.trim();
+  localStorage.setItem('soken_admin_api', API);
+  load();
+});
+$('#api').value = API;
+$('#reload').addEventListener('click', load);
+$('#today').addEventListener('click', function(){ TODAY=!TODAY; this.classList.toggle('ghost',!TODAY); render(); });
+if(API) load();
+</script>
+</body></html>
