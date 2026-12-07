@@ -247,6 +247,54 @@ nav button{padding:9px 0}
 .bankbox .n{font-size:27px;font-weight:900;letter-spacing:.06em;margin:10px 0 8px;word-break:break-all}
 .bankbox .o{font-size:15px;color:#CFC8BA}
 .sheet .btn{margin-top:10px}
+
+/* ── 실무형 플랫 스타일 ── */
+html,body{background-image:none;background:#0B0B0D}
+.hero{background:#111216;border:1px solid #1E1F24;border-radius:10px;padding:22px 20px;box-shadow:none}
+.hero:after{display:none}
+.hero .k{display:none}
+.hero h1{font-size:27px;font-family:inherit;font-weight:800;letter-spacing:-.4px;margin:0 0 8px;line-height:1.35}
+.hero p{font-size:15.5px;color:#B9B1A2;line-height:1.65}
+.quick{margin:12px 16px 0;gap:6px}
+.qbtn{background:#0F1013;border:1px solid #1E1F24;border-radius:9px;padding:12px 4px 10px}
+.qbtn svg{width:23px;height:23px;stroke:#C9A24A;stroke-width:1.7}
+.qbtn span{font-size:12px;font-weight:700;color:#DED7C8}
+.sechead{margin:22px 16px 0}
+.sechead b{font-family:inherit;font-size:18px;font-weight:800}
+.sechead span{font-size:12.5px;color:#7E786C}
+.card{margin:12px 16px 0;border-radius:10px;padding:18px;background:#0F1013;border:1px solid #1E1F24}
+.card h3{font-size:13px;letter-spacing:.02em;color:#C9A24A;margin-bottom:14px}
+.field label{font-size:15px;font-weight:600;color:#A9A093;letter-spacing:0}
+.field input,.field select,.field textarea{border-radius:9px;background:#101114;border:1px solid #26272D;font-size:18px;padding:15px 14px}
+.seg{border-radius:9px;background:#0F1013;border:1px solid #1F2025}
+.seg button{border-radius:7px;font-weight:700;color:#8F887A}
+.seg button.on{background:#1C1A14;color:#E0C27E;box-shadow:inset 0 0 0 1px #4E4018}
+#segHours button{font-size:16px}
+.chip{border-radius:8px;border:1px solid #2A2B31;background:#141519;font-weight:600;font-size:15px;padding:12px 15px}
+.chip.on{background:#2A2416;border-color:#7A6320;color:#E3C583}
+.btn{border-radius:10px;font-weight:800}
+.btn.primary{background:#C08A0B;box-shadow:none;color:#1A1305}
+.btn.ghost{border:1px solid #2E2F35;background:transparent;color:#D6C08A}
+.notice{margin:10px 16px 0;border-top:1px solid #24252B}
+.nrow{display:flex;gap:14px;padding:13px 2px;border-bottom:1px solid #1E1F24}
+.nrow b{min-width:52px;font-size:15px;color:#D8CFBE;font-weight:700}
+.nrow span{font-size:14.5px;color:#8F887A;line-height:1.6}
+.cta{margin:14px 16px 0;background:#141519;border:1px solid #26272D;border-radius:12px;padding:16px;color:#F4EFE4}
+.cta b{font-size:16px}
+.cta small{display:block;font-size:13px;color:#8F887A;margin-top:3px}
+.ctabtn{background:#C08A0B;color:#1A1305;padding:11px 16px;border-radius:9px;font-weight:800;font-size:14.5px;white-space:nowrap}
+.stat{border-radius:10px;background:#141519}
+.org{border-radius:12px;background:#141519}
+nav{background:rgba(11,11,13,.98)}
+nav span{font-size:11.5px}
+
+.elders{padding:14px 16px 4px;gap:8px}
+.el{min-width:112px;padding:13px;border-radius:9px;background:#0F1013;border:1px solid #23242A}
+.el.on{border-color:#6B571D;background:#16150F}
+.el b{font-family:inherit;font-size:16px;font-weight:700;margin-bottom:4px}
+.el span{font-size:12.5px;color:#8F887A}
+.el.add{min-width:82px;border:1px dashed #2E2F35;color:#B99A55;background:transparent}
+#pwaBar{background:#141519 !important;border-color:#24252B !important;color:#CFC7B8 !important}
 </style>
 </head>
 <body>
@@ -265,10 +313,8 @@ nav button{padding:9px 0}
   <section class="view on" id="v-book">
 
     <div class="hero">
-      <div class="k">SOKEN PRIVATE CARE</div>
-      <h1>어르신의 이동을<br>의전처럼 모십니다</h1>
-      <p>예약부터 배차, 진행 확인까지 한 화면에서.<br>서울 시내와 지방 모두 가능합니다.</p>
-      <div class="tags"><span>예약금만 결제</span><span>24시간 전 무료 취소</span><span>병원 동행 가능</span></div>
+      <h1>어르신 이동 예약</h1>
+      <p>병원·외출 이동을 예약합니다.<br>서울 시내와 지방 모두 가능합니다.</p>
     </div>
 
     <div class="quick">
@@ -278,7 +324,7 @@ nav button{padding:9px 0}
       <button class="qbtn" data-go="org"><svg viewBox="0 0 24 24"><path d="M4 20V6l7-3 7 3v14"/><path d="M9 20v-5h4v5"/></svg><span>파트너</span></button>
     </div>
 
-    <div class="sechead"><b>예약하기</b><span>3분이면 끝납니다</span></div>
+    <div class="sechead"><b>예약하기</b></div>
 
     <div class="seg" id="seg">
       <button class="on" data-v="서울 시내">서울 시내</button>
@@ -364,19 +410,17 @@ nav button{padding:9px 0}
     </div>
 
     <div class="btnrow"><button class="btn primary" id="submit">예약 확정</button></div>
-    <div class="sechead"><b>왜 소켄인가요</b><span>세 가지만 다릅니다</span></div>
-    <div class="why">
-      <div class="item"><div class="ico">🕒</div><div><b>예약한 시간에 맞춰 갑니다</b>
-        <p>시간을 정해 예약하고, 배차된 차량과 기사 정보를 미리 확인합니다.</p></div></div>
-      <div class="item"><div class="ico">🧓</div><div><b>어르신 이동에 맞춘 안내</b>
-        <p>보행 보조, 계단, 산소통, 접이식 휠체어까지 미리 전달합니다.</p></div></div>
-      <div class="item"><div class="ico">💳</div><div><b>예약금만 먼저 냅니다</b>
-        <p>예약금을 결제하면 예약이 확정됩니다. 나머지는 기사님 수입입니다.</p></div></div>
+    <div class="sechead"><b>이용 안내</b><span></span></div>
+    <div class="notice">
+      <div class="nrow"><b>예약금</b><span>입금 확인 후 예약이 확정됩니다. 나머지 금액은 기사님 수입입니다.</span></div>
+      <div class="nrow"><b>취소</b><span>24시간 전까지 전액 환불, 당일 취소는 50%가 공제됩니다.</span></div>
+      <div class="nrow"><b>변경</b><span>날짜·시간 변경은 하루 전까지 앱 문의로 접수해 주세요.</span></div>
+      <div class="nrow"><b>동행</b><span>승하차 도움과 병원 접수 동행까지 선택할 수 있습니다.</span></div>
     </div>
 
-    <div class="cta" id="inquiryCta" style="cursor:pointer">
-      <div><b>궁금한 점이 있으신가요?</b><small>앱에서 문의하시면 문자로 답변드립니다</small></div>
-      <span style="background:#221A04;color:#F0D79A;padding:13px 18px;border-radius:12px;font-weight:800;font-size:15px">문의하기</span>
+    <div class="cta" id="inquiryCta">
+      <div><b>문의</b><small>앱으로 접수하시면 확인 후 연락드립니다</small></div>
+      <span class="ctabtn">문의하기</span>
     </div>
 
     <p style="text-align:center;margin:10px 22px 0"><a href="privacy.html" style="color:var(--muted);font-size:11.5px;text-decoration:underline">개인정보처리방침</a></p>
