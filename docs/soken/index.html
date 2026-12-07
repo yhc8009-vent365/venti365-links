@@ -373,8 +373,11 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
       <!-- 조건부: 지방일 때만 이동 방식 노출 (기본값 편도) -->
       <div class="field" data-field="trip" id="fTrip" hidden>
-        <label for="trip">이동 방식</label>
-        <select id="trip"><option value="편도">편도</option><option value="왕복">왕복 (귀가 포함)</option></select>
+        <label>이동 방식</label>
+        <div class="seg" id="segTrip">
+          <button type="button" class="on" data-trip="편도">편도</button>
+          <button type="button" data-trip="왕복">왕복 <span style="font-weight:600;color:inherit;opacity:.8">(귀가 포함)</span></button>
+        </div>
       </div>
 
       <!-- 조건부: 왕복일 때만 귀가 시간 노출 -->
@@ -410,13 +413,13 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     <div class="sec-body">
 
       <div class="field">
-        <label for="assist">동행 범위</label>
-        <select id="assist">
-          <option value="승하차만">승하차만</option>
-          <option value="승하차 도움">승하차 도움</option>
-          <option value="병원 접수 동행">병원 접수 동행</option>
-          <option value="접수 + 수납 동행">접수 + 수납 동행</option>
-        </select>
+        <label>동행 범위</label>
+        <div class="chips" id="assistChips">
+          <button class="chip on" data-assist="승하차만">승하차만</button>
+          <button class="chip" data-assist="승하차 도움">승하차 도움</button>
+          <button class="chip" data-assist="병원 접수 동행">병원 접수 동행</button>
+          <button class="chip" data-assist="접수 + 수납 동행">접수 + 수납 동행</button>
+        </div>
       </div>
 
       <div class="field">
@@ -617,6 +620,7 @@ const state = {
   area: '서울 시내',   // 기본값: 서울 시내
   hours: 3,
   trip: '편도',        // 기본값: 편도
+  assist: '승하차만',  // 기본값: 승하차만
   elderId: null,
   deposit: 'none'      // none | requested | confirmed
 };
@@ -672,7 +676,7 @@ const rules = {
   gName: v => v.trim().length >= 2,
   gPhone: v => { const n = digits(v); return n.length >= 9 && n.length <= 11; },
   returnTime: () => {
-    if (state.area === '서울 시내' || $('#trip').value !== '왕복') return true;
+    if (state.area === '서울 시내' || state.trip !== '왕복') return true;
     const t = $('#time').value, r = $('#returnTime').value;
     return !!r && (!t || r > t);
   }
@@ -691,7 +695,7 @@ function validateAll(){
   let ok = true;
   // 조건부로 숨겨진 필드는 검증하지 않는다
   ['from','to','date','time','gName','gPhone'].forEach(n => { ok = checkField(n) && ok; });
-  if (state.area !== '서울 시내' && $('#trip').value === '왕복') ok = checkField('returnTime') && ok;
+  if (state.area !== '서울 시내' && state.trip === '왕복') ok = checkField('returnTime') && ok;
   if (!state.elderId){ toast('어르신을 먼저 선택해 주세요'); ok = false; }
   if (!ok){
     const first = $('.field.invalid');
@@ -867,7 +871,7 @@ async function submitBooking(){
 
   const elder = elders.find(e => e.id === state.elderId);
   const { fare, fee } = calc();
-  const roundTrip = state.area !== '서울 시내' && $('#trip').value === '왕복';
+  const roundTrip = state.area !== '서울 시내' && state.trip === '왕복';
 
   const payload = {
     guardian: $('#gName').value.trim(),
@@ -882,7 +886,7 @@ async function submitBooking(){
     time: "'" + $('#time').value,
     hours: state.hours,
     fare, fee,
-    assist: $('#assist').value,
+    assist: state.assist,
     needs: $$('#needs .chip.on').map(c => c.dataset.v),
     memo: $('#memo').value.trim(),
     roundTrip,
@@ -913,6 +917,12 @@ async function setDepositPending(id){
 function resetForm(){
   ['from','to','memo'].forEach(id => { const el = $('#' + id); if (el) el.value = ''; });
   $$('#needs .chip').forEach(c => c.classList.remove('on'));
+  /* 동행 범위·이동 방식 기본값 복원 */
+  state.assist = '승하차만';
+  $$('#assistChips .chip').forEach((c, i) => c.classList.toggle('on', i === 0));
+  state.trip = '편도';
+  $$('#segTrip button').forEach((b, i) => b.classList.toggle('on', i === 0));
+  syncReturn();
   $('#careAlert').classList.remove('show');
   Deposit.set('none');
 }
@@ -972,8 +982,18 @@ function bind(){
     renderHours(); renderSummary();
   });
 
-  // 이동 방식 → 귀가 시간
-  $('#trip').onchange = syncReturn;
+  // 이동 방식 (세그먼트) → 귀가 시간 조건부
+  $$('#segTrip button').forEach(b => b.onclick = () => {
+    state.trip = b.dataset.trip;
+    $$('#segTrip button').forEach(x => x.classList.toggle('on', x === b));
+    syncReturn();
+  });
+
+  // 동행 범위 (단일 선택 칩)
+  $$('#assistChips .chip').forEach(c => c.onclick = () => {
+    state.assist = c.dataset.assist;
+    $$('#assistChips .chip').forEach(x => x.classList.toggle('on', x === c));
+  });
 
   // 특수 상태 → 안내 박스
   $$('#needs .chip').forEach(c => c.onclick = () => {
@@ -1067,7 +1087,8 @@ function markField(name, ok){
 
 /* 조건부: 왕복일 때만 귀가 시간 노출 */
 function syncReturn(){
-  const roundTrip = state.area !== '서울 시내' && $('#trip').value === '왕복';
+  /* 이동 방식은 세그먼트 상태(state.trip)로만 판단한다 */
+  const roundTrip = state.area !== '서울 시내' && state.trip === '왕복';
   $('#fReturn').hidden = !roundTrip;
 }
 
