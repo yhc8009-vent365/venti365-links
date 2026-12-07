@@ -1,166 +1,128 @@
-<!DOCTYPE html><html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0B0B0D">
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#F5F3EE">
 <title>소켄 관리자</title>
 <style>
-:root{--bg:#0B0B0D;--panel:#16171A;--panel2:#101114;--line:rgba(184,134,11,.25);--line2:#23242A;
-  --gold:#B8860B;--gold2:#D2A63C;--ink:#F4EFE4;--muted:#A9A093;--sab:env(safe-area-inset-bottom,0px)}
+/* =========================================================================
+   SOKEN ADMIN — 예약 · 배차 · 입금확인 · 기사승인 · 문의
+   ========================================================================= */
+:root{
+  --paper:#F5F3EE; --surface:#FFFFFF; --surface-2:#FBFAF6;
+  --ink:#0F1E36; --ink-2:#3A4655; --muted:#6B7480; --faint:#A2A9B2;
+  --line:#E6E1D6; --line-2:#F0ECE0;
+  --navy:#0F1E36; --navy-2:#1B2E4A;
+  --gold:#B88A3D; --gold-soft:#F7F0E2; --gold-ink:#8A6420;
+  --ok:#1E6040; --ok-bg:#E8F4EC;
+  --wait:#8A5A08; --wait-bg:#FBF1DC;
+  --run:#1F566B; --run-bg:#E9F3F7;
+  --cancel:#963B3B; --cancel-bg:#FBEAEA;
+  --sab:env(safe-area-inset-bottom,0px);
+  --serif:'Batang','AppleMyungjo','Nanum Myeongjo',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Malgun Gothic',sans-serif;
+  --shadow:0 10px 28px rgba(15,30,54,.06);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic',sans-serif;padding-bottom:30px}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
-  padding:16px 16px 12px;background:rgba(11,11,13,.96);border-bottom:1px solid var(--line2);backdrop-filter:blur(12px)}
-h1{font-size:22px;margin:0}
-h1 i{font-style:normal;color:var(--gold2)}
-.sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.num,.money,.time{font-variant-numeric:tabular-nums}
+
+/* header */
+.hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px 12px;background:rgba(245,243,238,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.18em;line-height:1}
+.brand em{font-style:normal;color:var(--gold)}
+.brand small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;
+  color:var(--muted);margin-top:6px;font-weight:600}
 .dot{font-size:12.5px;color:var(--muted)}
-.dot.on{color:#7BE0A6}
-button{font-family:inherit;border:0;border-radius:11px;font-weight:800;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 16px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center}
-.stat b{display:block;font-size:26px;color:#E9C979;font-weight:800}
-.stat span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.dot.on{color:var(--ok);font-weight:700}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 16px 0;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.stat{padding:15px 6px;text-align:center;border-right:1px solid var(--line-2)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--serif);font-size:25px}
+.stat span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* filters */
 .filters{display:flex;gap:6px;overflow-x:auto;padding:14px 16px 0;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
-.filters button{flex:0 0 auto;padding:10px 15px;font-size:14px;background:var(--panel);color:var(--muted);border:1px solid var(--line2)}
-.filters button.on{background:#1C1A14;color:#E0C27E;border-color:#4E4018}
+.filters button{flex:0 0 auto;min-height:44px;padding:0 15px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:14.5px;font-weight:700}
+.filters button.on{background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;border-color:transparent}
+
 main{padding:14px 16px 0}
-.item{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:10px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.time{font-size:25px;font-weight:800;line-height:1.1}
-.date{font-size:14px;color:var(--muted);margin-top:4px}
-.st{font-size:12.5px;padding:5px 11px;border-radius:999px;background:#2A2B31;color:#C9C2B4;white-space:nowrap}
-.st.입금대기{background:#3A2A14;color:#F0A64B}
-.st.접수{background:#3A2F14;color:#E9C979}.st.배차{background:#16303A;color:#7FD4E8}
-.st.완료{background:#14321F;color:#7BE0A6}.st.취소{background:#3A1A1A;color:#E88}
-.who{font-size:16.5px;font-weight:800;margin-top:12px}
-.line{font-size:15px;color:#CFC8BA;line-height:1.7;margin-top:6px}
-.money{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #2E2F35;font-size:14.5px}
-.money b{color:#E9C979}
-.acts{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-.acts button{padding:11px 14px;font-size:14.5px;background:#23242A;color:var(--ink)}
-.acts button.pri{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04}
-.acts button.tel{background:#1B2A22;color:#7BE0A6}
-.empty{text-align:center;color:var(--muted);font-size:15px;padding:44px 10px;line-height:1.7}
-.sec{display:flex;align-items:center;justify-content:space-between;margin:26px 16px 10px}
-.sec b{font-size:18px}
-.sec span{font-size:13px;color:var(--muted)}
-.drv{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
-.drv .n{font-size:16px;font-weight:800}
-.drv .m{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.55}
-.drv .p{font-size:15px;color:#E9C979;font-weight:700;white-space:nowrap}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;z-index:50}
+
+/* card */
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:var(--shadow);margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.time{font-family:var(--serif);font-size:27px;line-height:1.05}
+.date{font-size:13.5px;color:var(--muted);margin-top:5px}
+.who{font-size:17px;font-weight:800;margin-top:12px}
+.who span{color:var(--muted);font-weight:600;font-size:14.5px}
+.line{font-size:15px;color:var(--ink-2);line-height:1.65;margin-top:6px}
+.line.dim{font-size:14px;color:var(--muted)}
+.money{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding-top:10px;
+  border-top:1px dashed #E8E3D6;font-size:14px;color:var(--muted)}
+.money b{color:var(--ink);font-family:var(--serif);font-size:16px}
+
+/* status badges */
+.st{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--muted)}
+.st.입금대기{background:var(--wait-bg);color:var(--wait);border-color:#E7D0A0}
+.st.접수{background:var(--gold-soft);color:var(--gold-ink);border-color:#E3CFA4}
+.st.배차{background:var(--run-bg);color:var(--run);border-color:#BFD9E2}
+.st.완료{background:var(--ok-bg);color:var(--ok);border-color:#BFDCCB}
+.st.취소{background:var(--cancel-bg);color:var(--cancel);border-color:#E8C4C1}
+
+/* actions */
+.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.acts button,.acts a button{min-height:44px;padding:0 14px;border-radius:9px;font-size:14.5px;font-weight:800;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.acts button.pri{background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;border:0}
+.acts button.tel{background:#F2F8F4;border-color:#CFE2D6;color:var(--ok)}
+.acts button.gold{background:linear-gradient(180deg,#C79A4E,var(--gold));color:#fff;border:0}
+
+/* sections */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 16px 8px}
+.sec-head b{font-family:var(--serif);font-size:19px}
+.sec-head span{font-size:13px;color:var(--muted)}
+.drv{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:8px}
+.drv .n{font-size:16.5px;font-weight:800}
+.drv .m{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.drv .ok{background:linear-gradient(180deg,#C79A4E,var(--gold));color:#fff;border:0;
+  min-height:44px;padding:0 16px;border-radius:9px;font-weight:800;font-size:14.5px}
+.drv .done{font-size:13.5px;color:var(--ok);font-weight:800}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(15,30,54,.5)}
 .modal.on{display:flex}
-.sheet{width:100%;background:#15161A;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + var(--sab));max-height:76vh;overflow:auto}
-.sheet h3{margin:0 0 4px;font-size:19px}
-.sheet p{font-size:13.5px;color:var(--muted);margin:0 0 14px}
-.pick{width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line2);
-  border-radius:12px;padding:15px;margin-bottom:8px;font-size:16px}
-.pick small{display:block;color:var(--muted);font-size:13px;margin-top:4px;font-weight:600}
-.pick.cancel{background:#23242A;text-align:center;color:var(--muted)}
-.drv .ok{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04;padding:12px 18px;font-size:15px;align-self:center}
-.drv .done{font-size:14px;color:#7BE0A6;font-weight:800;align-self:center}
+.sheet{width:100%;max-width:520px;margin:0 auto;background:var(--surface);border-radius:18px 18px 0 0;
+  padding:22px 18px calc(22px + var(--sab));box-shadow:0 -20px 50px -20px rgba(15,30,54,.5)}
+.sheet h3{font-family:var(--serif);font-size:21px;margin:0 0 4px}
+.sheet p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.pick{width:100%;min-height:56px;text-align:left;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:11px;padding:13px 15px;margin-bottom:8px;font-size:16px;font-weight:700}
+.pick small{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
+.pick.cancel{text-align:center;color:var(--muted);font-weight:700;background:transparent}
 
-/* ── 실무형 플랫 ── */
-button{border-radius:9px}
-.acts button.pri{background:#C08A0B;color:#1A1305}
-.acts button.pri,.pick{border-radius:9px}
-.stat{border-radius:10px}
-.item{border-radius:12px;background:#141519;border:1px solid #24252B}
-.acts button.pri{background:#C08A0B;color:#1A1305}
-.drv{border-radius:10px;background:#141519}
+.empty{text-align:center;color:var(--muted);font-size:14.5px;padding:26px 10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translate(-50%,10px);
+  background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;padding:12px 18px;border-radius:11px;
+  font-size:14.5px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
 
-/* ── 에디토리얼 톤 ── */
-:root{--gold:#C8A24A}
-body{background:#0B0B0C}
-header{padding:18px 16px 12px;border-bottom:1px solid #1C1C20;background:rgba(11,11,12,.96)}
-h1{font-family:'Batang','AppleMyungjo',serif;font-size:22px;letter-spacing:.02em}
-h1 i{font-style:normal;color:var(--gold)}
-.stats{gap:0;margin:0;padding:0 16px;border-bottom:1px solid #1C1C20}
-.stat{background:transparent;border:0;border-radius:0;border-right:1px solid #1C1C20;padding:16px 6px}
-.stat:last-child{border-right:0}
-.stat b{font-family:'Batang',serif;font-size:24px;color:#EADFC8}
-.stat span{font-size:11px;color:#8E8677;letter-spacing:.04em}
-.filters{padding:14px 16px 0}
-.filters button{background:transparent;border:1px solid #26262B;border-radius:2px;color:#8E8677;font-size:13.5px;padding:9px 14px}
-.filters button.on{background:#1C1A14;border-color:#8A6E2A;color:#E4CB90}
-.item{background:transparent;border:0;border-top:1px solid #1C1C20;border-radius:0;padding:18px 0;margin:0}
-.time{font-family:'Batang',serif;font-size:24px}
-.st{border-radius:2px;font-size:11.5px;letter-spacing:.05em}
-.money{border-top:1px solid #1B1B1F;font-size:14px;color:#A29A8C}
-.money b{color:#EADFC8;font-family:'Batang',serif}
-.acts button{background:transparent;border:1px solid #2E2E33;color:#B9B1A2;border-radius:2px;font-size:14px;padding:11px 14px}
-.acts button.pri{background:#C8A24A;color:#12100A;border:0;font-weight:800}
-.acts button.tel{border-color:#2A3A2E;color:#9FD3B0;background:transparent}
-.drv{background:transparent;border:0;border-top:1px solid #1C1C20;border-radius:0;padding:16px 0;margin:0}
-.drv .ok{background:#C8A24A;color:#12100A;border:0;border-radius:2px;font-weight:800}
-.sec{margin:28px 16px 8px;padding-top:16px;border-top:1px solid #1C1C20}
-.sec b{font-family:'Batang',serif;font-size:17px}
-
-/* ── LIGHT EDITORIAL ── */
-:root{--gold:#8A6A2F;--ink:#1B1A16;--muted:#7A7264;--line:#E3DCCB;--panel:#FFFDF7;--panel2:#FBF7EC}
-body{background:#F7F3EA !important;color:#1B1A16 !important}
-header{background:rgba(247,243,234,.97);border-bottom:1px solid #E3DCCB}
-h1{color:#1B1A16}
-h1 i{color:#8A6A2F}
-.sub{color:#8A8375}
-.dot{color:#8A8375}
-.dot.on{color:#2E7D4F}
-.stats{border-bottom:1px solid #E3DCCB;background:#FFFDF7}
-.stat{background:transparent;border-right:1px solid #EEE7D7}
-.stat b{color:#1B1A16}
-.stat span{color:#8A8375}
-.filters button{background:transparent;border:1px solid #D8CFBB;color:#7A7264}
-.filters button.on{background:#14201C;color:#F6F1E6;border-color:#14201C}
-.item{background:#FFFDF7;border:1px solid #E3DCCB;border-radius:2px;padding:16px}
-.time{color:#1B1A16}
-.date{color:#8A8375}
-.who{color:#1B1A16}
-.line{color:#3A362C}
-.money{border-top:1px solid #EEE7D7;color:#6F6857}
-.money b{color:#1B1A16}
-.st{background:transparent;border:1px solid #D8CFBB;color:#6F6857}
-.st.입금대기{border-color:#C08A0B;color:#8A5A08;background:#FBF1DC}
-.st.접수{border-color:#C08A0B;color:#8A5A08;background:#FBF4E2}
-.st.배차{border-color:#2E6E86;color:#1F566B;background:#E9F3F7}
-.st.완료{border-color:#2E7D4F;color:#1E6040;background:#E8F4EC}
-.st.취소{border-color:#B34A4A;color:#963B3B;background:#FBEAEA}
-.acts button{background:transparent;border:1px solid #D8CFBB;color:#4A4438}
-.acts button.pri{background:#14201C;color:#F6F1E6;border:0}
-.acts button.tel{background:transparent;border:1px solid #BFD3C5;color:#1E6040}
-.drv{background:#FFFDF7;border:1px solid #E3DCCB;border-radius:2px}
-.drv .n{color:#1B1A16}
-.drv .m{color:#6F6857}
-.drv .p{color:#8A6A2F}
-.drv .ok{background:#14201C;color:#F6F1E6}
-.sec b{color:#1B1A16}
-.sheet{background:#FFFDF7;color:#1B1A16}
-.pick{background:#FBF7EC;border:1px solid #E3DCCB;color:#1B1A16}
-.pick small{color:#7A7264}
-.pick.cancel{background:#F1EBDD;color:#6F6857}
-
-/* ── TYPE SCALE UP ── */
-h1{font-size:25px !important}
-.sub{font-size:13.5px !important}
-.dot{font-size:13px !important}
-.stat b{font-size:28px !important}
-.stat span{font-size:12px !important}
-.filters button{font-size:15px !important;padding:11px 16px !important}
-.time{font-size:27px !important}
-.date{font-size:14.5px !important}
-.who{font-size:18px !important}
-.line{font-size:16px !important;line-height:1.7 !important}
-.money{font-size:15.5px !important}
-.money b{font-size:17px !important}
-.acts button{font-size:15.5px !important;padding:12px 15px !important}
-.drv .n{font-size:17.5px !important}
-.drv .m{font-size:15px !important}
-.drv .p{font-size:15px !important}
-.sec b{font-size:19px !important}
-.st{font-size:12.5px !important}
-</style></head><body>
-
-<header>
-  <div><h1>소<i>켄</i> 관리자</h1><div class="sub">예약 · 배차 · 정산</div></div>
+<header class="hd">
+  <div class="brand">소<em>켄</em><small>관리자 · 배차</small></div>
   <div class="dot" id="dot">확인 중…</div>
 </header>
 
@@ -183,180 +145,226 @@ h1{font-size:25px !important}
 
 <main><div id="list"></div></main>
 
-<div class="sec"><b>기사</b><span id="drvCnt">0명</span></div>
+<div class="sec-head"><b>기사</b><span id="drvCnt">0명</span></div>
 <main><div id="drivers"></div></main>
 
-<div class="sec"><b>문의</b><span id="inqCnt">0건</span></div>
-<main><div id="inqList"></div></main>
+<div class="sec-head"><b>문의</b><span id="inqCnt">0건</span></div>
+<main><div id="inquiries"></div></main>
 
-<div class="modal" id="modal">
+<div class="modal" id="pickModal">
   <div class="sheet">
     <h3>기사를 선택하세요</h3>
-    <p id="mSub"></p>
-    <div id="mList"></div>
-    <button class="pick cancel" id="mCancel">닫기</button>
+    <p id="pickSub"></p>
+    <div id="pickList"></div>
+    <button class="pick cancel" onclick="closePick()">닫기</button>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-var API = localStorage.getItem('soken_admin_api') || 'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec';
-var ALL = [], DRV = [], INQ = [], FILTER = 'all', PICKING = null;
-var $ = function(s){ return document.querySelector(s); };
-function money(n){ return (Number(n)||0).toLocaleString()+'원'; }
+const API = localStorage.getItem('soken_admin_api') ||
+  'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec';
 
-function dkey(v){ if(!v) return '';
-  var d=new Date(v);
-  if(!isNaN(d.getTime())) return new Date(d.getTime()+9*3600*1000).toISOString().slice(0,10);
-  return String(v).slice(0,10);
-}
-function dlabel(v){ var k=dkey(v); if(!k) return '';
-  var p=k.split('-'); if(p.length<3) return k;
-  var dt=new Date(k+'T00:00:00+09:00');
-  return Number(p[1])+'월 '+Number(p[2])+'일 ('+['일','월','화','수','목','금','토'][dt.getDay()]+')';
-}
-function tlabel(v){ var m=String(v||'').match(/^(\d{1,2}):(\d{2})/); return m ? ('0'+m[1]).slice(-2)+':'+m[2] : ''; }
+let ALL = [], DRV = [], INQ = [], FILTER = 'all', PICKING = null;
 
-function setDot(t, ok){ var e=$('#dot'); e.textContent=t; e.className='dot'+(ok?' on':''); }
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const toast = msg => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200);
+};
+
+function dkey(v){
+  if (!v) return '';
+  const d = new Date(v);
+  if (!isNaN(d.getTime())) return new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+  return String(v).slice(0, 10);
+}
+function dlabel(v){
+  const k = dkey(v); if (!k) return '';
+  const p = k.split('-'); if (p.length < 3) return k;
+  const dt = new Date(k + 'T00:00:00+09:00');
+  return `${Number(p[1])}월 ${Number(p[2])}일 (${'일월화수목금토'[dt.getDay()]})`;
+}
+function tlabel(v){
+  const m = String(v || '').match(/^(\d{1,2}):(\d{2})/);
+  return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+}
+
+async function post(action, payload){
+  try{
+    const r = await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action, payload }) });
+    return await r.json();
+  }catch(e){ return null; }
+}
 
 async function load(){
-  setDot('불러오는 중…');
   try{
-    var d = await fetch(API+'?action=list&t='+Date.now()).then(function(r){ return r.json(); });
-    if(!d.ok) throw new Error(d.error||'오류');
-    ALL = (d.bookings||[]); DRV = (d.drivers||[]); INQ = (d.inquiries||[]);
-    setDot('연결됨 · '+ALL.length+'건', true);
-    render(); renderDrv(); renderInq();
-  }catch(e){ setDot('연결 실패', false); }
+    const d = await (await fetch(API + '?action=list&t=' + Date.now())).json();
+    if (!d.ok) throw new Error();
+    ALL = d.bookings || []; DRV = d.drivers || []; INQ = d.inquiries || [];
+    $('#dot').textContent = '연결됨 · ' + ALL.length + '건';
+    $('#dot').className = 'dot on';
+    render(); renderDrivers(); renderInquiries();
+  }catch(e){
+    $('#dot').textContent = '연결 실패';
+    $('#dot').className = 'dot';
+  }
 }
 
+/* ── 예약 목록 ─────────────────────────────────────────── */
 function render(){
-  var today = dkey(new Date());
-  var rows = ALL.slice().reverse();
-  if(FILTER==='today') rows = rows.filter(function(r){ return dkey(r['날짜'])===today && r['상태']!=='취소'; });
-  else if(FILTER!=='all') rows = rows.filter(function(r){ return (r['상태']||'접수')===FILTER; });
+  const today = dkey(new Date());
+  let rows = ALL.slice().reverse();
 
-  $('#sToday').textContent = ALL.filter(function(r){ return dkey(r['날짜'])===today && r['상태']!=='취소'; }).length;
-  $('#sWait').textContent = ALL.filter(function(r){ return ['입금대기','접수'].indexOf(r['상태']||'접수') >= 0; }).length;
-  $('#sRun').textContent = ALL.filter(function(r){ return r['상태']==='배차'; }).length;
-  $('#sDone').textContent = ALL.filter(function(r){ return r['상태']==='완료'; }).length;
+  if (FILTER === 'today') rows = rows.filter(r => dkey(r['날짜']) === today && r['상태'] !== '취소');
+  else if (FILTER !== 'all') rows = rows.filter(r => (r['상태'] || '접수') === FILTER);
 
-  if(!rows.length){ $('#list').innerHTML='<div class="empty">해당하는 예약이 없습니다.</div>'; return; }
+  $('#sToday').textContent = ALL.filter(r => dkey(r['날짜']) === today && r['상태'] !== '취소').length;
+  $('#sWait').textContent  = ALL.filter(r => ['입금대기','접수'].includes(r['상태'] || '접수')).length;
+  $('#sRun').textContent   = ALL.filter(r => r['상태'] === '배차').length;
+  $('#sDone').textContent  = ALL.filter(r => r['상태'] === '완료').length;
 
-  $('#list').innerHTML = rows.map(function(r){
-    var st = r['상태']||'접수';
-    return '<div class="item">'+
-      '<div class="top"><div><div class="time">'+(tlabel(r['시간'])||'시간 미정')+'</div>'+
-        '<div class="date">'+dlabel(r['날짜'])+' · '+(r['구간']||'')+'</div></div>'+
-        '<span class="st '+st+'">'+st+'</span></div>'+
-      '<div class="who">'+(r['어르신']||'-')+' <span style="color:var(--muted);font-weight:600">· '+(r['보호자']||'')+'</span></div>'+
-      '<div class="line">'+(r['출발']||'')+' → '+(r['도착']||'')+(r['지역']?' ('+r['지역']+')':'')+'</div>'+
-      '<div class="money"><span>운임 <b>'+money(r['운임'])+'</b></span><span>예약금 <b>'+money(r['예약금'])+'</b></span>'+
-        (r['기사']?'<span>기사 <b>'+r['기사']+'</b></span>':'')+'</div>'+
-      (r['동행범위']||r['메모']?'<div class="line" style="font-size:14px;color:var(--muted)">'+
-        (r['동행범위']||'')+(r['메모']?' · '+r['메모']:'')+'</div>':'')+
-      '<div class="acts">'+
-        '<a href="tel:'+String(r['연락처']||'').replace(/[^0-9]/g,'')+'"><button class="tel">전화</button></a>'+
-        (st==='입금대기'?'<button class="pri" data-pay="'+r['id']+'">입금 확인</button>':'')+
-        (st==='접수'?'<button class="pri" data-pick="'+r['id']+'">기사 배차</button>':'')+
-        (st!=='완료'&&st!=='취소'?'<button data-st="완료" data-id="'+r['id']+'">완료</button>':'')+
-        (st!=='완료'&&st!=='취소'?'<button data-st="취소" data-id="'+r['id']+'">취소</button>':'')+
-      '</div></div>';
+  if (!rows.length){ $('#list').innerHTML = '<div class="empty">해당하는 예약이 없습니다.</div>'; return; }
+
+  $('#list').innerHTML = rows.map(r => {
+    const st = r['상태'] || '접수';
+    const phone = String(r['연락처'] || '').replace(/\D/g, '');
+    return `<div class="item">
+      <div class="top">
+        <div>
+          <div class="time num">${tlabel(r['시간']) || '시간 미정'}</div>
+          <div class="date">${dlabel(r['날짜'])}${r['구간'] ? ' · ' + r['구간'] : ''}</div>
+        </div>
+        <span class="st ${st}">${st}</span>
+      </div>
+      <div class="who">${r['어르신'] || '-'} <span>· ${r['보호자'] || ''}</span></div>
+      <div class="line">${r['출발'] || ''} → ${r['도착'] || ''}${r['지역'] ? ' (' + r['지역'] + ')' : ''}</div>
+      ${(r['동행범위'] || r['메모']) ? `<div class="line dim">${r['동행범위'] || ''}${r['메모'] ? ' · ' + r['메모'] : ''}</div>` : ''}
+      <div class="money">
+        <span>운임 <b>${won(r['운임'])}</b></span>
+        <span>예약금 <b>${won(r['예약금'])}</b></span>
+        ${r['기사'] ? `<span>기사 <b>${r['기사']}</b></span>` : ''}
+      </div>
+      <div class="acts">
+        ${phone ? `<a href="tel:${phone}"><button class="tel">전화</button></a>` : ''}
+        ${st === '입금대기' ? `<button class="gold" data-pay="${r['id']}">입금 확인</button>` : ''}
+        ${st === '접수' ? `<button class="pri" data-pick="${r['id']}">기사 배차</button>` : ''}
+        ${['입금대기','접수','배차'].includes(st) ? `<button data-st="완료" data-id="${r['id']}">완료</button>` : ''}
+        ${['입금대기','접수','배차'].includes(st) ? `<button data-st="취소" data-id="${r['id']}">취소</button>` : ''}
+      </div>
+    </div>`;
   }).join('');
 
-  document.querySelectorAll('[data-st]').forEach(function(b){
-    b.onclick=async function(){
-      if(!confirm(b.dataset.st+' 처리할까요?')) return;
-      b.disabled=true; b.textContent='…';
-      await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({action:'updateStatus',payload:{id:b.dataset.id,status:b.dataset.st}})});
-      load();
-    };
+  // 입금 확인
+  $$('[data-pay]').forEach(b => b.onclick = async () => {
+    if (!confirm('입금을 확인했습니까?\n확인하면 예약이 접수됩니다.')) return;
+    b.disabled = true; b.textContent = '확인 중…';
+    const res = await post('updateStatus', { id: b.dataset.pay, status: '접수' });
+    if (res && res.ok){ toast('입금 확인 · 접수로 변경했습니다'); load(); }
+    else { toast('변경에 실패했습니다'); b.disabled = false; b.textContent = '입금 확인'; }
   });
-  document.querySelectorAll('[data-pay]').forEach(function(b){
-    b.onclick=async function(){
-      if(!confirm('입금을 확인했습니까?\n확인하면 예약이 접수됩니다.')) return;
-      b.disabled=true; b.textContent='확인 중…';
-      await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({action:'updateStatus',payload:{id:b.dataset.pay,status:'접수'}})});
-      load();
-    };
-  });
-  document.querySelectorAll('[data-pick]').forEach(function(b){ b.onclick=function(){ openPick(b.dataset.pick); }; });
-}
 
-function renderDrv(){
-  var waiting = DRV.filter(function(d){ return (d['상태']||'')==='승인대기'; }).length;
-  $('#drvCnt').textContent = DRV.length+'명' + (waiting ? ' · 승인대기 '+waiting : '');
-  if(!DRV.length){ $('#drivers').innerHTML='<div class="empty">등록된 기사가 없습니다.</div>'; return; }
-  $('#drivers').innerHTML = DRV.map(function(d,i){
-    var st = d['상태']||'승인대기';
-    var right = (st==='승인대기')
-      ? '<button class="ok" data-ok="'+i+'">승인</button>'
-      : '<div class="done">'+st+'</div>';
-    return '<div class="drv"><div><div class="n">'+(d['이름']||'-')+'</div>'+
-      '<div class="m">'+(d['차량']||'차량 미등록')+(d['차량번호']?' · '+d['차량번호']:'')+'<br>'+(d['연락처']||'')+'</div></div>'+
-      right+'</div>';
-  }).join('');
-  document.querySelectorAll('[data-ok]').forEach(function(b){
-    b.onclick=async function(){
-      var d=DRV[Number(b.dataset.ok)];
-      if(!confirm((d['이름']||'')+' 기사를 승인할까요?')) return;
-      b.disabled=true; b.textContent='승인 중…';
-      try{
-        var r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({action:'approveDriver',payload:{name:d['이름'],phone:d['연락처'],status:'승인'}})});
-        var j=await r.json();
-        if(!j.ok){ alert('승인 실패: '+(j.error||'서버 코드를 먼저 업데이트하세요')); b.disabled=false; b.textContent='승인'; return; }
-      }catch(e){ alert('연결 실패'); b.disabled=false; b.textContent='승인'; return; }
-      load();
-    };
+  // 기사 배차 모달
+  $$('[data-pick]').forEach(b => b.onclick = () => openPick(b.dataset.pick));
+
+  // 완료/취소
+  $$('[data-st]').forEach(b => b.onclick = async () => {
+    const label = b.dataset.st;
+    if (!confirm(label + ' 처리할까요?')) return;
+    b.disabled = true; b.textContent = '…';
+    const res = await post('updateStatus', { id: b.dataset.id, status: label });
+    if (res && res.ok){ toast(label + ' 처리했습니다'); load(); }
+    else { toast('처리에 실패했습니다'); b.disabled = false; b.textContent = label; }
   });
 }
 
-function renderInq(){
-  $('#inqCnt').textContent = INQ.length+'건';
-  if(!INQ.length){ $('#inqList').innerHTML=''; return; }
-  $('#inqList').innerHTML = INQ.slice().reverse().map(function(q){
-    return '<div class="item"><div class="top"><div><div class="who">'+(q['성함']||'-')+'</div>'+
-      '<div class="date">'+(q['일시']||'')+'</div></div><span class="st">'+(q['상태']||'신규')+'</span></div>'+
-      '<div class="line">'+(q['내용']||'')+'</div>'+
-      '<div class="acts"><a href="tel:'+String(q['연락처']||'').replace(/[^0-9]/g,'')+'"><button class="tel">전화</button></a>'+
-      '<a href="sms:'+String(q['연락처']||'').replace(/[^0-9]/g,'')+'"><button class="tel">문자</button></a></div></div>';
+/* ── 기사 ─────────────────────────────────────────────── */
+function renderDrivers(){
+  const waiting = DRV.filter(d => (d['상태'] || '') === '승인대기').length;
+  $('#drvCnt').textContent = DRV.length + '명' + (waiting ? ' · 승인대기 ' + waiting : '');
+  if (!DRV.length){ $('#drivers').innerHTML = '<div class="empty">등록된 기사가 없습니다.</div>'; return; }
+
+  $('#drivers').innerHTML = DRV.map((d, i) => {
+    const st = d['상태'] || '승인대기';
+    return `<div class="drv">
+      <div>
+        <div class="n">${d['이름'] || '-'}</div>
+        <div class="m">${d['차량'] || '차량 미등록'}${d['차량번호'] ? ' · ' + d['차량번호'] : ''}<br>${d['연락처'] || ''}</div>
+      </div>
+      ${st === '승인대기'
+        ? `<button class="ok" data-approve="${i}">승인</button>`
+        : `<div class="done">${st}</div>`}
+    </div>`;
+  }).join('');
+
+  $$('[data-approve]').forEach(b => b.onclick = async () => {
+    const d = DRV[Number(b.dataset.approve)];
+    if (!confirm((d['이름'] || '') + ' 기사를 승인할까요?')) return;
+    b.disabled = true; b.textContent = '승인 중…';
+    const res = await post('approveDriver', { name: d['이름'], phone: d['연락처'], status: '승인' });
+    if (res && res.ok){ toast('승인되었습니다'); load(); }
+    else { toast((res && res.error) || '서버 코드를 먼저 업데이트하세요'); b.disabled = false; b.textContent = '승인'; }
+  });
+}
+
+/* ── 문의 ─────────────────────────────────────────────── */
+function renderInquiries(){
+  $('#inqCnt').textContent = INQ.length + '건';
+  if (!INQ.length){ $('#inquiries').innerHTML = '<div class="empty">문의가 없습니다.</div>'; return; }
+
+  $('#inquiries').innerHTML = INQ.slice().reverse().map(q => {
+    const phone = String(q['연락처'] || '').replace(/\D/g, '');
+    return `<div class="item">
+      <div class="top">
+        <div><div class="who" style="margin-top:0">${q['성함'] || '-'}</div>
+        <div class="date">${q['일시'] || ''}</div></div>
+        <span class="st">${q['상태'] || '신규'}</span>
+      </div>
+      <div class="line">${q['내용'] || ''}</div>
+      <div class="acts">
+        ${phone ? `<a href="tel:${phone}"><button class="tel">전화</button></a>
+                   <a href="sms:${phone}"><button class="tel">문자</button></a>` : ''}
+      </div>
+    </div>`;
   }).join('');
 }
 
+/* ── 배차 모달 ─────────────────────────────────────────── */
 function openPick(id){
-  PICKING=id;
-  $('#mSub').textContent='배차할 예약: '+id;
-  if(!DRV.length){ $('#mList').innerHTML='<div class="empty">기사가 없습니다. 기사앱에서 먼저 등록하세요.</div>'; }
-  else {
-    $('#mList').innerHTML = DRV.map(function(d,i){
-      return '<button class="pick" data-d="'+i+'">'+(d['이름']||'-')+
-        '<small>'+(d['차량']||'')+(d['차량번호']?' · '+d['차량번호']:'')+' · '+(d['연락처']||'')+'</small></button>';
-    }).join('');
-    document.querySelectorAll('[data-d]').forEach(function(b){
-      b.onclick=async function(){
-        var d=DRV[Number(b.dataset.d)];
-        b.disabled=true; b.textContent='배차 중…';
-        await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({action:'updateStatus',payload:{id:PICKING,status:'배차',driver:d['이름']}})});
-        closePick(); load();
-      };
+  PICKING = id;
+  $('#pickSub').textContent = '예약 ' + id;
+  if (!DRV.length){
+    $('#pickList').innerHTML = '<div class="empty">기사가 없습니다. 기사앱에서 먼저 등록하세요.</div>';
+  } else {
+    $('#pickList').innerHTML = DRV.map((d, i) => `
+      <button class="pick" data-d="${i}">${d['이름'] || '-'}
+        <small>${d['차량'] || ''}${d['차량번호'] ? ' · ' + d['차량번호'] : ''} · ${d['연락처'] || ''} · ${d['상태'] || ''}</small>
+      </button>`).join('');
+    $$('[data-d]').forEach(b => b.onclick = async () => {
+      const d = DRV[Number(b.dataset.d)];
+      b.disabled = true; b.textContent = '배차 중…';
+      const res = await post('updateStatus', { id: PICKING, status: '배차', driver: d['이름'] });
+      if (res && res.ok){ toast(d['이름'] + ' 기사 배차'); closePick(); load(); }
+      else { toast('배차에 실패했습니다'); b.disabled = false; }
     });
   }
-  $('#modal').classList.add('on');
+  $('#pickModal').classList.add('on');
 }
-function closePick(){ $('#modal').classList.remove('on'); }
-$('#mCancel').onclick=closePick;
-$('#modal').onclick=function(e){ if(e.target===this) closePick(); };
+function closePick(){ $('#pickModal').classList.remove('on'); }
+$('#pickModal').onclick = e => { if (e.target === e.currentTarget) closePick(); };
 
-document.querySelectorAll('#filters button').forEach(function(b){
-  b.onclick=function(){
-    FILTER=b.dataset.f;
-    document.querySelectorAll('#filters button').forEach(function(x){ x.classList.toggle('on',x===b); });
-    render();
-  };
+$$('#filters button').forEach(b => b.onclick = () => {
+  FILTER = b.dataset.f;
+  $$('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  render();
 });
+
 load();
 setInterval(load, 60000);
-</script></body></html>
+</script>
+</body>
+</html>
