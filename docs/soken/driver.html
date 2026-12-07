@@ -349,7 +349,15 @@ async function take(id, btn){
   if (!DRV) return;
   btn.disabled = true; btn.textContent = '처리 중…';
   const res = await post('acceptJob', { id, driver: DRV.name });
-  if (res && res.ok){ toast('배차되었습니다'); load(); return; }
+  if (res && res.ok){
+    /* 낙관적 반영: 서버 재조회를 기다리지 않고 즉시 목록 이동 */
+    const job = JOBS.find(j => j['id'] === id);
+    if (job){ job['상태'] = '배차'; job['기사'] = DRV.name; }
+    renderAll();
+    toast('배차되었습니다');
+    load();
+    return;
+  }
   toast((res && res.error) || '수락하지 못했습니다');
   btn.disabled = false; btn.textContent = '이 건 수락';
 }
@@ -357,7 +365,14 @@ async function take(id, btn){
 async function complete(id, btn){
   btn.disabled = true; btn.textContent = '처리 중…';
   const res = await post('updateStatus', { id, status: '완료' });
-  if (res && res.ok){ toast('완료 처리되었습니다'); load(); return; }
+  if (res && res.ok){
+    const job = JOBS.find(j => j['id'] === id);
+    if (job) job['상태'] = '완료';
+    renderAll();
+    toast('완료 처리되었습니다');
+    load();
+    return;
+  }
   toast('완료 처리에 실패했습니다');
   btn.disabled = false; btn.textContent = '운행 완료';
 }
