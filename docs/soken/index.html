@@ -153,6 +153,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .el.on{border-color:var(--navy);background:#fff;box-shadow:0 0 0 1px var(--navy), 0 6px 16px -10px rgba(22,32,43,.5)}
 .el b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:3px}
 .el span{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
+.elders-hint{font-size:13.5px;color:var(--muted);margin:-6px 0 16px}
 .el.add{display:flex;align-items:center;justify-content:center;min-width:88px;color:var(--bronze-ink);
   font-weight:800;font-size:14px;border-style:dashed;background:transparent;box-shadow:none}
 
@@ -304,6 +305,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
       </div>
 
       <div class="elders" id="elders"></div>
+      <div class="elders-hint" id="eldersHint">예약하려면 어르신을 먼저 등록해 주세요.</div>
 
       <div class="field" data-field="from">
         <label for="from">출발지</label>
@@ -724,6 +726,8 @@ function renderElders(){
         <span>${e.hosp || '병원 미등록'}</span>
       </button>`).join('') + `<button class="el add" data-add="1">+ 추가</button>`;
   }
+  const hint = $('#eldersHint');
+  if (hint) hint.hidden = elders.length > 0;
   $$('.el', box).forEach(b => b.onclick = () => {
     if (b.dataset.add){ go('family'); return; }
     state.elderId = b.dataset.id;
