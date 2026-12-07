@@ -88,6 +88,9 @@ main{padding:14px 16px 0}
 <div class="sec"><b>기사</b><span id="drvCnt">0명</span></div>
 <main><div id="drivers"></div></main>
 
+<div class="sec"><b>문의</b><span id="inqCnt">0건</span></div>
+<main><div id="inqList"></div></main>
+
 <div class="modal" id="modal">
   <div class="sheet">
     <h3>기사를 선택하세요</h3>
@@ -99,7 +102,7 @@ main{padding:14px 16px 0}
 
 <script>
 var API = localStorage.getItem('soken_admin_api') || 'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec';
-var ALL = [], DRV = [], FILTER = 'all', PICKING = null;
+var ALL = [], DRV = [], INQ = [], FILTER = 'all', PICKING = null;
 var $ = function(s){ return document.querySelector(s); };
 function money(n){ return (Number(n)||0).toLocaleString()+'원'; }
 
@@ -122,9 +125,9 @@ async function load(){
   try{
     var d = await fetch(API+'?action=list&t='+Date.now()).then(function(r){ return r.json(); });
     if(!d.ok) throw new Error(d.error||'오류');
-    ALL = (d.bookings||[]); DRV = (d.drivers||[]);
+    ALL = (d.bookings||[]); DRV = (d.drivers||[]); INQ = (d.inquiries||[]);
     setDot('연결됨 · '+ALL.length+'건', true);
-    render(); renderDrv();
+    render(); renderDrv(); renderInq();
   }catch(e){ setDot('연결 실패', false); }
 }
 
@@ -210,6 +213,18 @@ function renderDrv(){
       load();
     };
   });
+}
+
+function renderInq(){
+  $('#inqCnt').textContent = INQ.length+'건';
+  if(!INQ.length){ $('#inqList').innerHTML=''; return; }
+  $('#inqList').innerHTML = INQ.slice().reverse().map(function(q){
+    return '<div class="item"><div class="top"><div><div class="who">'+(q['성함']||'-')+'</div>'+
+      '<div class="date">'+(q['일시']||'')+'</div></div><span class="st">'+(q['상태']||'신규')+'</span></div>'+
+      '<div class="line">'+(q['내용']||'')+'</div>'+
+      '<div class="acts"><a href="tel:'+String(q['연락처']||'').replace(/[^0-9]/g,'')+'"><button class="tel">전화</button></a>'+
+      '<a href="sms:'+String(q['연락처']||'').replace(/[^0-9]/g,'')+'"><button class="tel">문자</button></a></div></div>';
+  }).join('');
 }
 
 function openPick(id){
