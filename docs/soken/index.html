@@ -320,7 +320,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
       <!-- 미등록 상태에서만 노출되는 선등록 배너 -->
       <div class="elder-banner" id="elderBanner">
         <div class="eb-t">
-          <b>예약하려면 어르신을 먼저 등록해 주세요</b>
+          <b>어르신을 먼저 등록해 주세요</b>
           <span>성함·연령·단골 병원만 있으면 30초면 됩니다.</span>
         </div>
         <button class="btn primary eb-go" id="goFamily">가족 등록하러 가기</button>
@@ -754,9 +754,10 @@ function renderElders(){
         <span>${e.hosp || '병원 미등록'}</span>
       </button>`).join('') + `<button class="el add" data-add="1">+ 추가</button>`;
   }
-  // 어르신이 1명 이상이면 선등록 배너 숨김
+  // 어르신이 1명 이상이면 선등록 배너 숨김 (0명이면 칩 대신 배너만 노출)
   const banner = $('#elderBanner');
   if (banner) banner.hidden = elders.length > 0;
+  box.hidden = elders.length === 0;
 
   // 선택된 어르신 표시
   const picked = $('#elderPicked'), pickedName = $('#pickedName');
