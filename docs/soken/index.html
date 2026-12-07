@@ -968,6 +968,8 @@ function setupPWA(){
   renderFamily();
   renderOrg();
   setupPWA();
+  /* 첫 진입에도 예약 탭 요약바가 보이도록 (초기 탭 = book) */
+  $('#sticky').classList.toggle('show', calc().fare > 0);
 })();
 </script>
 </body>
