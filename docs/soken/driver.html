@@ -30,6 +30,10 @@ main{padding:14px 16px 20px}
 .btn{width:100%;border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:800;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#221A04;margin-top:12px}
 .btn.ghost{background:#23242A;color:var(--ink);font-weight:700}
 .btn:disabled{opacity:.5}
+.erow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #23242A}
+.erow b{display:block;font-size:15.5px}
+.erow span{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+.erow em{font-style:normal;font-weight:800;color:#E9C979;font-size:16px;white-space:nowrap}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 16px 0}
 .sum div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:center}
 .sum b{display:block;font-size:26px;color:#E9C979;font-weight:800}
@@ -183,24 +187,34 @@ function renderOpen(){
     };
     return;
   }
-  if(!JOBS.length){ box.innerHTML='<div class="empty">지금은 대기 중인 배차가 없습니다.<br>새로고침을 눌러보세요.</div>'; return; }
-  box.innerHTML = JOBS.map(function(j){ return jobCard(j,false); }).join('') +
-    '<button class="btn ghost" id="reload">새로고침</button><div class="hint">수락하면 다른 기사에게는 보이지 않습니다.</div>';
+  var open = JOBS.filter(function(j){ return (j['상태']||'접수')==='접수' && !(j['기사']||''); });
+  if(!open.length){ box.innerHTML='<div class="empty">지금은 대기 중인 배차가 없습니다.<br>새로고침을 눌러보세요.</div>'+
+    '<button class="btn ghost" id="reload">새로고침</button>'; bind(); return; }
+  box.innerHTML = open.map(function(j){ return jobCard(j,false); }).join('') +
+    '<button class="btn ghost" id="reload">새로고침</button><div class="hint">수락하면 이 목록에서 사라지고 [내 배차]로 이동합니다.</div>';
   bind();
 }
 
 function renderMine(){
-  var mine = JOBS.filter(function(j){ return (j['기사']||'') && DRV && (j['기사']||'') === DRV.name; });
+  var mine = JOBS.filter(function(j){ return DRV && (j['기사']||'')===DRV.name && (j['상태']||'')==='배차'; });
   $('#v-mine').innerHTML = mine.length ? mine.map(function(j){ return jobCard(j,true); }).join('')
-    : '<div class="empty">수락한 배차가 없습니다.</div>';
+    : '<div class="empty">진행 중인 배차가 없습니다.<br>운행을 마치면 [운행 완료]를 눌러주세요.</div>';
   bind();
 }
 
 function renderEarn(){
   var mine = JOBS.filter(function(j){ return DRV && (j['기사']||'')===DRV.name && (j['상태']||'')==='완료'; });
   var total=0; mine.forEach(function(j){ total += Math.max(0, Number(j['운임']||0)-Number(j['예약금']||0)); });
-  $('#v-earn').innerHTML = '<div class="card"><div class="row"><span>이번 달 완료</span><b>'+mine.length+'건</b></div>' +
+  var rows = mine.slice().sort(function(a,b){ return dkey(b['날짜']).localeCompare(dkey(a['날짜'])); }).map(function(j){
+    var net = Math.max(0, Number(j['운임']||0)-Number(j['예약금']||0));
+    return '<div class="erow"><div><b>'+dlabel(j['날짜'])+'</b>'+
+      '<span>'+(j['출발']||'')+' → '+(j['도착']||'')+'</span></div>'+
+      '<em>+'+money(net)+'</em></div>';
+  }).join('');
+  $('#v-earn').innerHTML = '<div class="card"><div class="row"><span>완료</span><b>'+mine.length+'건</b></div>' +
     '<div class="money"><span>수입 합계</span><b>'+money(total)+'</b></div></div>' +
+    (rows ? '<div class="card"><div class="row" style="margin-bottom:8px"><b>수입 내역</b><span class="badge">최근 순</span></div>'+rows+'</div>'
+          : '<div class="empty">완료된 운행이 없습니다.</div>') +
     '<div class="hint">수입 = 운임 − 예약금</div>';
 }
 
