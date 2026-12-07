@@ -66,6 +66,17 @@ body{font-size:18px}
 nav button{font-size:13px;padding:9px 4px}
 input{font-size:18px !important;padding:15px 13px !important;min-height:54px}
 .empty{font-size:15px}
+
+/* ── 실무형 플랫 ── */
+body{background:#0B0B0D}
+.card{background:#141519;border:1px solid #24252B;border-radius:12px}
+.btn{background:#C08A0B;color:#1A1305;border-radius:10px;font-weight:800}
+.btn.ghost{background:transparent;border:1px solid #2E2F35;color:#D6C08A}
+.seg{background:#141519;border:1px solid #24252B}
+.seg button{border-radius:7px;color:#8F887A}
+.seg button.on{background:#1C1A14;color:#E0C27E;box-shadow:inset 0 0 0 1px #4E4018}
+.badge{background:#22232A;border:1px solid #2E2F35}
+.badge.now{background:#2A2416;border-color:#7A6320;color:#E3C583}
 </style></head>
 <body>
 <header>
@@ -250,7 +261,7 @@ function load(){
     if(!d.ok) throw new Error();
     JOBS = (d.bookings||[]).filter(function(j){ return (j['상태']||'')!=='취소'; });
     renderOpen(); renderMine(); renderEarn();
-  }).catch(function(){});
+  }).catch(function(){ renderOpen(); renderMine(); renderEarn(); });
 }
 
 document.querySelectorAll('#tabs button').forEach(function(b){
