@@ -3,255 +3,260 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
-<meta name="theme-color" content="#F7F3EA">
+<meta name="theme-color" content="#F7F6F2">
 <title>소켄 — 시니어 프라이빗 케어</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* ============================================================
-   SOKEN — design tokens
-   ============================================================ */
+/* =========================================================================
+   SOKEN · single-file app
+   tokens → base → header → hero → cards → controls → summary → nav → modal
+   ========================================================================= */
 :root{
-  --paper:#F7F3EA; --surface:#FFFDF7; --surface-2:#FBF7EC;
-  --ink:#1B1A16; --ink-2:#3A362C; --muted:#6F6857; --faint:#A9A08F;
-  --line:#E3DCCB; --line-2:#EEE7D7;
-  --bronze:#8A6A2F; --bronze-soft:#F6EBD3;
-  --green:#14201C; --green-ink:#0E1714;
-  --state-wait-bg:#FBF1DC; --state-wait-fg:#8A5A08;
-  --state-run-bg:#E9F3F7;  --state-run-fg:#1F566B;
-  --state-done-bg:#E8F4EC; --state-done-fg:#1E6040;
-  --state-cancel-bg:#FBEAEA;--state-cancel-fg:#963B3B;
+  --bg:#F7F6F2;
+  --card:#FFFFFF;
+  --ink:#16202B;          /* deep navy/slate */
+  --ink-2:#3C4653;
+  --muted:#6E7683;
+  --faint:#A6ADB6;
+  --line:#E9E6DC;
+  --line-2:#F1EEE6;
+  --bronze:#8C6A33;
+  --bronze-soft:#F5EFE1;
+  --navy:#16202B;
+  --ok:#1E6040; --ok-bg:#E8F4EC;
+  --wait:#8A5A08; --wait-bg:#FBF1DC;
+  --danger:#A63A36;
   --serif:'Batang','AppleMyungjo','Nanum Myeongjo',serif;
   --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Malgun Gothic',sans-serif;
   --sab:env(safe-area-inset-bottom,0px);
-  --r:2px; --pad:20px;
+  --r-card:14px;
+  --r-ctl:10px;
+  --shadow:0 1px 2px rgba(22,32,43,.04), 0 8px 24px rgba(22,32,43,.04);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18.5px;line-height:1.62}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font-family:inherit;color:var(--ink)}
-a{color:inherit}
-.app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(96px + var(--sab))}
+.num,.money,.time{font-variant-numeric:tabular-nums}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(156px + var(--sab))}
 
-/* header */
-.header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
-  padding:16px var(--pad) 13px;background:rgba(247,243,234,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
-.brand{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.22em;line-height:1}
+/* ── header ─────────────────────────────────────────────── */
+.hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px 12px;background:rgba(247,246,242,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.2em;line-height:1}
 .brand em{font-style:normal;color:var(--bronze)}
-.brand small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.26em;color:var(--muted);margin-top:7px;font-weight:600}
-.linkbtn{font-size:14px;color:var(--bronze);border-bottom:1px solid rgba(138,106,47,.4);padding-bottom:2px}
+.brand small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.24em;
+  color:var(--muted);margin-top:6px;font-weight:600}
+.hd .link{font-size:14.5px;color:var(--bronze);font-weight:700;padding:6px 2px;border-bottom:1px solid rgba(140,106,51,.35)}
 
-/* install banner */
-.installbar{display:none;align-items:center;gap:10px;margin:12px var(--pad) 0;padding:11px 14px;
-  background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
-.installbar.show{display:flex}
-.installbar button{font-size:13px;font-weight:800;color:var(--green);border-bottom:1px solid var(--green);padding-bottom:1px}
-.installbar .x{color:var(--faint);font-size:19px;margin-left:auto;padding:0 4px}
+/* ── hero (compact) ─────────────────────────────────────── */
+.hero{padding:26px 20px 24px;background:var(--navy);color:#F8F5EC;position:relative}
+.hero::after{content:"";position:absolute;inset:12px;border:1px solid rgba(201,167,94,.18);pointer-events:none}
+.hero .k{font-size:10.5px;letter-spacing:.3em;color:#C9A75E;font-weight:700}
+.hero h1{font-family:var(--serif);font-size:28px;line-height:1.38;letter-spacing:-.01em;margin:10px 0 8px;font-weight:700}
+.hero p{margin:0;font-size:15px;color:#B9B3A5;line-height:1.6}
 
-/* hero */
-.hero{background:var(--green);color:#F6F1E6;padding:38px var(--pad) 34px;position:relative}
-.hero::after{content:"";position:absolute;inset:16px;border:1px solid rgba(201,167,94,.22);pointer-events:none}
-.hero .kick{display:block;font-size:11.5px;letter-spacing:.3em;color:#C9A75E;font-weight:700;margin-bottom:16px}
-.hero h1{font-family:var(--serif);font-size:38px;line-height:1.28;letter-spacing:-.02em;margin:0 0 16px;font-weight:700}
-.hero .rule{width:40px;height:1px;background:#C9A75E;margin-bottom:16px}
-.hero p{margin:0;font-size:16.5px;color:#BDB6A6;line-height:1.7}
+/* ── sections ───────────────────────────────────────────── */
+.sec{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+.sec-head{display:flex;align-items:baseline;gap:10px;padding:18px 18px 0}
+.sec-head .n{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--bronze)}
+.sec-head h2{font-family:var(--serif);font-size:21px;font-weight:700;margin:0;letter-spacing:-.01em}
+.sec-head .req{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--bronze);
+  background:var(--bronze-soft);padding:3px 8px;border-radius:999px}
+.sec-sub{padding:4px 18px 0;font-size:13.5px;color:var(--muted)}
+.sec-body{padding:16px 18px 20px}
 
-/* quick menu */
-.quick{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-bottom:1px solid var(--line)}
-.qbtn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px 14px;position:relative}
-.qbtn+.qbtn::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line-2)}
-.qbtn svg{width:25px;height:25px;stroke:var(--bronze);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.qbtn span{font-size:13px;font-weight:700;color:var(--ink-2)}
-
-/* sections */
-.sec-head{display:flex;align-items:baseline;gap:12px;margin:34px var(--pad) 6px}
-.sec-head .num{font-size:11px;letter-spacing:.26em;color:var(--faint);font-weight:700}
-.sec-head h2{font-family:var(--serif);font-size:23px;font-weight:700;margin:0;letter-spacing:-.01em}
-.sec-head .side{margin-left:auto;font-size:13px;color:var(--muted)}
-
-.group{padding:22px var(--pad);border-top:1px solid var(--line)}
-.group:first-of-type{border-top:0}
-.group h3{font-size:12.5px;letter-spacing:.16em;color:var(--bronze);margin:0 0 18px;font-weight:800}
-.hint{font-size:14.5px;color:var(--muted);line-height:1.7;margin:8px 0 0}
-.hint.warn{color:var(--state-wait-fg);background:var(--state-wait-bg);border-left:2px solid #C08A0B;padding:12px 14px}
-
-/* fields */
-.field{margin-bottom:20px}
+/* ── fields ─────────────────────────────────────────────── */
+.field{margin-bottom:18px}
 .field:last-child{margin-bottom:0}
-.field label{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:7px}
-.field input,.field select,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid #D8CFBB;
-  padding:13px 2px;font-size:20px;outline:none;border-radius:0;-webkit-appearance:none}
-.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--bronze)}
+.field>label{display:block;font-size:13.5px;font-weight:700;color:var(--ink-2);margin-bottom:7px}
+.field .box{position:relative}
+.field input,.field select,.field textarea{
+  width:100%;min-height:52px;padding:14px 14px;font-size:18px;color:var(--ink);
+  background:#FCFBF7;border:1px solid var(--line);border-radius:var(--r-ctl);
+  outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
+.field select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E7683' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.field textarea{min-height:96px;resize:vertical;line-height:1.6;padding-top:12px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(22,32,43,.06)}
 .field input::placeholder,.field textarea::placeholder{color:var(--faint)}
-.field textarea{min-height:96px;resize:vertical;line-height:1.6}
-.field .err{display:none;font-size:14px;color:#963B3B;margin-top:6px}
-.field.invalid input,.field.invalid select,.field.invalid textarea{border-bottom-color:#C0504D}
+/* 초기에는 오류 숨김 — .invalid 가 붙을 때만 노출 */
+.field .err{display:none;margin-top:6px;font-size:13.5px;color:var(--danger);font-weight:600}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger);background:#FFF8F7}
 .field.invalid .err{display:block}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:360px){ .row2{grid-template-columns:1fr} }
 
-/* segmented */
-.seg{display:grid;grid-template-columns:repeat(2,1fr);border-bottom:1px solid #D8CFBB}
-.seg>button{padding:15px 0;font-size:16.5px;font-weight:700;color:var(--muted);position:relative}
-.seg>button.on{color:var(--ink)}
-.seg>button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--bronze)}
+/* ── segmented control ──────────────────────────────────── */
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#F1EFE7;
+  padding:5px;border-radius:12px;margin-bottom:16px}
+.seg button{min-height:48px;border-radius:9px;font-size:16px;font-weight:700;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(22,32,43,.18)}
 .seg.hours{grid-template-columns:repeat(3,1fr)}
-.seg.hours>button{font-size:16.5px}
+.seg.hours button{font-size:16px}
 
-/* elders */
-.elders{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
-.elders::-webkit-scrollbar{display:none}
-.el{flex:none;min-width:118px;padding:13px;background:var(--surface);border:1px solid var(--line);text-align:left;border-radius:var(--r)}
-.el.on{border-color:var(--bronze);background:#FFF9EC}
-.el b{display:block;font-family:var(--serif);font-size:19px;margin-bottom:4px}
-.el span{display:block;font-size:13px;color:var(--muted);line-height:1.45}
-.el.add{min-width:86px;display:flex;align-items:center;justify-content:center;border-style:dashed;color:var(--bronze);font-size:14px;font-weight:700}
-
-/* chips */
+/* ── chips ──────────────────────────────────────────────── */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:12px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:16px;font-weight:600;border-radius:var(--r)}
-.chip.on{background:var(--bronze-soft);border-color:var(--bronze);color:#6E5320}
+.chip{min-height:48px;padding:0 16px;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:#FCFBF7;border-radius:999px;
+  font-size:15.5px;font-weight:600;color:var(--ink-2);transition:.15s}
+.chip.on{background:var(--bronze-soft);border-color:var(--bronze);color:#5E4718}
+.chip.on::after{content:"✓";font-size:13px;font-weight:900;color:var(--bronze)}
 
-/* summary / pay */
-.summary{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
-.srow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:16px;color:var(--muted)}
-.srow b{font-family:var(--serif);font-size:21px;color:var(--ink);font-weight:700}
-.badge{font-size:13px;font-weight:800;padding:5px 11px;border-radius:var(--r);border:1px solid var(--line);color:var(--muted)}
-.badge.wait{background:var(--state-wait-bg);border-color:#E4C98F;color:var(--state-wait-fg)}
-.badge.done{background:var(--state-done-bg);border-color:#BFDCCB;color:var(--state-done-fg)}
+/* ── elder chips ────────────────────────────────────────── */
+.elders{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-bottom:16px}
+.elders::-webkit-scrollbar{display:none}
+.el{flex:0 0 auto;min-width:112px;min-height:74px;padding:12px 14px;text-align:left;
+  background:#FCFBF7;border:1px solid var(--line);border-radius:12px}
+.el.on{border-color:var(--navy);background:#fff;box-shadow:inset 0 0 0 1px var(--navy)}
+.el b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:3px}
+.el span{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
+.el.add{display:flex;align-items:center;justify-content:center;min-width:84px;color:var(--bronze);
+  font-weight:800;font-size:14px;border-style:dashed}
 
-/* buttons */
-.btn{width:100%;padding:19px;border-radius:var(--r);font-size:17.5px;font-weight:800;letter-spacing:.02em}
-.btn.primary{background:var(--green);color:#F6F1E6}
-.btn.outline{border:1px solid #CFC5AE;color:var(--bronze);background:transparent}
-.btn:disabled{opacity:.55}
-.actions{padding:6px var(--pad) 0}
+/* ── summary ────────────────────────────────────────────── */
+.summary{background:#FBFAF6;border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;
+  border-bottom:1px solid var(--line-2);font-size:15px;color:var(--muted)}
+.srow:last-child{border-bottom:0}
+.srow b{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.badge{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#F1EFE7;color:var(--muted)}
+.badge.wait{background:var(--wait-bg);color:var(--wait)}
+.badge.done{background:var(--ok-bg);color:var(--ok)}
+.note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.65}
+.note::before{content:"";width:3px;border-radius:2px;background:var(--line);flex:0 0 3px;align-self:stretch}
 
-/* notice list */
-.notice{border-top:1px solid var(--line)}
-.nrow{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--line-2)}
-.nrow b{min-width:56px;font-family:var(--serif);font-size:16.5px;color:var(--ink)}
-.nrow span{font-size:15.5px;color:var(--muted);line-height:1.7}
+/* ── buttons ────────────────────────────────────────────── */
+.btn{width:100%;min-height:54px;border-radius:12px;font-size:16.5px;font-weight:800;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.outline{border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.btn.bronze{border:1px solid var(--bronze);color:var(--bronze);background:#fff}
+.btn:disabled{opacity:.48}
+.btn+.btn{margin-top:10px}
 
-/* inquiry card */
-.inq-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px var(--pad) 0;
-  padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-.inq-card b{display:block;font-family:var(--serif);font-size:18px}
-.inq-card small{display:block;font-size:13.5px;color:var(--muted);margin-top:4px}
-.inq-card .go{background:var(--green);color:#F6F1E6;padding:13px 18px;border-radius:var(--r);font-weight:800;font-size:15px;white-space:nowrap}
+/* ── alert (특수 상태) ──────────────────────────────────── */
+.alert{display:none;margin-top:14px;padding:14px;border-radius:12px;
+  background:var(--wait-bg);border:1px solid #E7CE9B;color:#6E4E0B;font-size:14px;line-height:1.6}
+.alert.show{display:block}
+.alert b{display:block;margin-bottom:4px}
 
-/* lists */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:12px var(--pad) 0}
-.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.card .t{font-family:var(--serif);font-size:20px}
-.card .m{font-size:14.5px;color:var(--muted);margin-top:6px;line-height:1.65}
-.card .money{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2);font-size:15px;color:var(--muted)}
-.card .money b{color:var(--ink)}
+/* ── lists / empty ──────────────────────────────────────── */
+.item{margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item .t{font-family:var(--serif);font-size:19px}
+.item .m{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.6}
+.item .line{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);
+  display:flex;gap:14px;font-size:14.5px;color:var(--muted)}
+.item .line b{color:var(--ink)}
+.empty{margin:0 0 10px;padding:34px 18px;text-align:center;background:var(--card);
+  border:1px dashed var(--line);border-radius:12px}
+.empty b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:6px}
+.empty p{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.6}
+.empty .btn{max-width:220px;margin:0 auto}
 
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stat{padding:18px 8px;text-align:center;border-right:1px solid var(--line-2)}
+/* ── stats ──────────────────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{padding:16px 8px;text-align:center;border-right:1px solid var(--line-2)}
 .stat:last-child{border-right:0}
-.stat b{display:block;font-family:var(--serif);font-size:28px}
-.stat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.stat b{display:block;font-family:var(--serif);font-size:26px}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
 
-/* bottom nav */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(247,243,234,.98);
+/* ── nav ────────────────────────────────────────────────── */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);
   border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 .nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--sab)}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 0 9px;color:#9A917E}
-.nav button.on{color:var(--bronze)}
-.nav svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.nav span{font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0 8px;color:#9AA1AA}
+.nav button.on{color:var(--navy)}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav span{font-size:12px;font-weight:700}
 
-/* sticky summary */
-.sticky{position:fixed;left:0;right:0;bottom:calc(64px + var(--sab));z-index:35;display:none;align-items:center;gap:14px;
-  padding:11px var(--pad);background:rgba(255,253,247,.99);border-top:1px solid var(--line);
-  box-shadow:0 -10px 24px rgba(30,26,18,.06)}
+/* ── sticky summary (예약 탭에서만) ─────────────────────── */
+.sticky{position:fixed;left:0;right:0;bottom:calc(62px + var(--sab));z-index:35;display:none;
+  align-items:center;gap:12px;padding:10px 18px;background:rgba(255,255,255,.99);
+  border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(22,32,43,.06)}
 .sticky.show{display:flex}
-.sticky .i span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
-.sticky .i b{font-family:var(--serif);font-size:19px}
-.sticky .go{margin-left:auto;background:var(--green);color:#F6F1E6;padding:13px 20px;border-radius:var(--r);font-weight:800;font-size:15.5px}
+.sticky .i span{display:block;font-size:11px;color:var(--muted)}
+.sticky .i b{font-family:var(--serif);font-size:18px}
+.sticky .go{margin-left:auto;min-height:46px;padding:0 20px;border-radius:10px;
+  background:var(--navy);color:#fff;font-weight:800;font-size:15px}
 
-/* views */
-.view{display:none}
-.view.on{display:block}
-
-/* modals */
-.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(20,18,14,.55)}
+/* ── modal ──────────────────────────────────────────────── */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(20,25,32,.5)}
 .modal.on{display:flex}
-.sheet{width:100%;max-width:520px;margin:0 auto;background:var(--surface);border-top:1px solid var(--line);
-  padding:24px var(--pad) calc(24px + var(--sab));border-radius:16px 16px 0 0}
-.sheet h3{font-family:var(--serif);font-size:23px;margin:0 0 8px}
-.sheet p{font-size:16px;color:var(--muted);margin:0 0 16px;line-height:1.65}
-.sheet .btn{margin-top:10px}
-.bank{background:var(--surface-2);border:1px solid var(--line);padding:18px;text-align:center}
-.bank .b{font-size:15px;color:var(--bronze);font-weight:800}
-.bank .n{font-family:var(--serif);font-size:29px;letter-spacing:.04em;margin:10px 0 6px;word-break:break-all}
-.bank .o{font-size:16px;color:var(--muted)}
-.amount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:4px 0 16px}
-.amount span{font-size:15px;color:var(--muted)}
+.sheet{width:100%;max-width:520px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;
+  padding:22px 20px calc(22px + var(--sab));border-top:1px solid var(--line)}
+.sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 6px}
+.sheet p{margin:0 0 16px;font-size:15px;color:var(--muted);line-height:1.65}
+.bank{background:#FBFAF6;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.bank .b{font-size:14px;color:var(--bronze);font-weight:800}
+.bank .n{font-family:var(--serif);font-size:26px;letter-spacing:.03em;margin:8px 0 4px;word-break:break-all}
+.bank .o{font-size:15px;color:var(--muted)}
+.amount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 16px}
+.amount span{font-size:14px;color:var(--muted)}
 .amount b{font-family:var(--serif);font-size:24px}
 
-/* toast */
-.toast{position:fixed;left:50%;bottom:calc(120px + var(--sab));transform:translate(-50%,12px);
-  background:var(--green);color:#F6F1E6;padding:12px 18px;border-radius:var(--r);font-size:15px;
-  opacity:0;transition:.22s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
+/* ── toast ──────────────────────────────────────────────── */
+.toast{position:fixed;left:50%;bottom:calc(140px + var(--sab));transform:translate(-50%,10px);
+  background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:14.5px;
+  opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── views ──────────────────────────────────────────────── */
+.view{display:none}
+.view.on{display:block}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <header class="header">
-    <div class="brand">SO<em>KEN</em><small>시니어 프라이빗 케어</small></div>
-    <button class="linkbtn" id="openInquiry">문의</button>
-  </header>
+<!-- 상단: 브랜드 + 전역 문의 (탭 전환과 역할 분리) -->
+<header class="hd">
+  <div class="brand">SO<em>KEN</em><small>시니어 프라이빗 케어</small></div>
+  <button class="link" data-open="inqModal">문의</button>
+</header>
 
-  <div class="installbar" id="installBar">
-    <span>홈 화면에 추가하면 앱처럼 열립니다</span>
-    <button id="installBtn">설치</button>
-    <button class="x" id="installClose" aria-label="닫기">×</button>
+<!-- ══════════════ 예약 ══════════════ -->
+<section class="view on" id="v-book">
+
+  <div class="hero">
+    <div class="k">SOKEN PRIVATE CARE</div>
+    <h1>어르신의 이동을<br>의전처럼 모십니다</h1>
+    <p>병원 진료와 외출 이동을 예약합니다. 서울 시내와 지방 모두 가능합니다.</p>
   </div>
 
-  <!-- ========== 예약 ========== -->
-  <section class="view on" id="v-book">
-    <div class="hero">
-      <span class="kick">시니어 프라이빗 케어</span>
-      <h1>어르신의 이동을<br>의전처럼 모십니다</h1>
-      <div class="rule"></div>
-      <p>병원 진료와 외출 이동을 예약합니다.<br>서울 시내와 지방 모두 가능합니다.</p>
-    </div>
+  <!-- 01 기본 이동 정보 ------------------------------------------------ -->
+  <div class="sec">
+    <div class="sec-head"><span class="n">01</span><h2>기본 이동 정보</h2><span class="req">필수</span></div>
+    <div class="sec-sub">어디서 어디로, 언제 이동하는지 알려주세요.</div>
+    <div class="sec-body">
 
-    <div class="quick">
-      <button class="qbtn" data-go="book"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>예약하기</span></button>
-      <button class="qbtn" data-go="list"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>내 예약</span></button>
-      <button class="qbtn" data-go="family"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19c.9-3.4 3.2-5.2 6.2-5.2s5.3 1.8 6.2 5.2"/><path d="M17 8h4M19 6v4"/></svg><span>가족</span></button>
-      <button class="qbtn" data-go="org"><svg viewBox="0 0 24 24"><path d="M4 20V6l7-3 7 3v14"/><path d="M9 20v-5h4v5"/></svg><span>파트너</span></button>
-    </div>
-
-    <div class="sec-head"><span class="num">01</span><h2>이동 정보</h2><span class="side">필수</span></div>
-
-    <div class="group">
+      <!-- 구간: 기본값 서울 시내 -->
       <div class="seg" id="segArea">
         <button class="on" data-area="서울 시내">서울 시내</button>
         <button data-area="서울 → 지방">서울 → 지방</button>
       </div>
 
-      <div style="height:20px"></div>
       <div class="elders" id="elders"></div>
 
-      <div class="field" style="margin-top:22px">
+      <div class="field" data-field="from">
         <label for="from">출발지</label>
         <input id="from" placeholder="예: 서울 송파구 잠실동 자택" autocomplete="off">
         <div class="err">출발지를 입력해 주세요.</div>
       </div>
-      <div class="field">
+
+      <div class="field" data-field="to">
         <label for="to">도착지</label>
         <input id="to" placeholder="예: 서울아산병원" autocomplete="off">
         <div class="err">도착지를 입력해 주세요.</div>
       </div>
 
-      <div class="field" id="fRegion" hidden>
+      <!-- 조건부: 서울 → 지방일 때만 노출 -->
+      <div class="field" data-field="region" id="fRegion" hidden>
         <label for="region">지방 권역</label>
         <select id="region">
           <option>경기 · 인천</option><option>강원</option><option>충북</option>
@@ -261,55 +266,56 @@ a{color:inherit}
       </div>
 
       <div class="row2">
-        <div class="field">
-          <label for="gName">보호자 성함</label>
-          <input id="gName" placeholder="예: 김영수" autocomplete="name">
-          <div class="err">성함을 입력해 주세요.</div>
-        </div>
-        <div class="field">
-          <label for="gPhone">보호자 연락처</label>
-          <input id="gPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
-          <div class="err">연락처를 확인해 주세요.</div>
-        </div>
-      </div>
-
-      <div class="row2">
-        <div class="field">
+        <div class="field" data-field="date">
           <label for="date">날짜</label>
           <input type="date" id="date">
           <div class="err">날짜를 선택해 주세요.</div>
         </div>
-        <div class="field">
+        <div class="field" data-field="time">
           <label for="time">출발 시간</label>
           <input type="time" id="time">
           <div class="err">시간을 선택해 주세요.</div>
         </div>
       </div>
 
-      <div class="field" id="fTrip" hidden>
+      <!-- 조건부: 지방일 때만 이동 방식 노출 (기본값 편도) -->
+      <div class="field" data-field="trip" id="fTrip" hidden>
         <label for="trip">이동 방식</label>
         <select id="trip"><option value="편도">편도</option><option value="왕복">왕복 (귀가 포함)</option></select>
       </div>
 
-      <div class="field" id="fReturn" hidden>
+      <!-- 조건부: 왕복일 때만 귀가 시간 노출 -->
+      <div class="field" data-field="returnTime" id="fReturn" hidden>
         <label for="returnTime">귀가 시간</label>
         <input type="time" id="returnTime" value="18:00">
         <div class="err">귀가 시간이 출발 시간보다 빨라요.</div>
       </div>
 
-      <div class="field">
-        <label for="preferDriver">전담 기사 (선택)</label>
-        <select id="preferDriver"><option value="">지정 안 함 — 배차 후 안내</option></select>
+      <div class="row2">
+        <div class="field" data-field="gName">
+          <label for="gName">보호자 성함</label>
+          <input id="gName" placeholder="예: 김영수" autocomplete="name">
+          <div class="err">성함을 2자 이상 입력해 주세요.</div>
+        </div>
+        <div class="field" data-field="gPhone">
+          <label for="gPhone">보호자 연락처</label>
+          <input id="gPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
+          <div class="err">연락처를 확인해 주세요.</div>
+        </div>
       </div>
 
-      <h3 style="margin-top:26px">이용 시간</h3>
+      <h3 style="font-size:12.5px;letter-spacing:.14em;color:var(--bronze);margin:22px 0 10px">이용 시간</h3>
       <div class="seg hours" id="segHours"></div>
-      <p class="hint" id="rateNote">—</p>
+      <div class="note" id="rateNote">—</div>
     </div>
+  </div>
 
-    <div class="sec-head"><span class="num">02</span><h2>동행 · 상태</h2></div>
+  <!-- 02 동행 · 케어 옵션 --------------------------------------------- -->
+  <div class="sec">
+    <div class="sec-head"><span class="n">02</span><h2>동행 · 케어 옵션</h2></div>
+    <div class="sec-sub">동행 범위와 어르신의 상태를 선택해 주세요.</div>
+    <div class="sec-body">
 
-    <div class="group">
       <div class="field">
         <label for="assist">동행 범위</label>
         <select id="assist">
@@ -320,110 +326,124 @@ a{color:inherit}
         </select>
       </div>
 
-      <h3 style="margin-top:26px">이동 상태 <span style="color:var(--faint);font-weight:600">(해당 항목 모두 선택)</span></h3>
-      <div class="chips" id="needs">
-        <button class="chip" data-v="보행 보조 필요">보행 보조 필요</button>
-        <button class="chip" data-v="계단 불편">계단 불편</button>
-        <button class="chip" data-v="산소통 휴대">산소통 휴대</button>
-        <button class="chip" data-v="인지 저하">인지 저하</button>
-        <button class="chip" data-v="보호자 동승">보호자 동승</button>
-        <button class="chip" data-v="접이식 휠체어">접이식 휠체어</button>
+      <div class="field">
+        <label>이동 상태 <span style="color:var(--faint);font-weight:600">(복수 선택)</span></label>
+        <div class="chips" id="needs">
+          <button class="chip" data-v="보행 보조 필요">보행 보조 필요</button>
+          <button class="chip" data-v="계단 불편">계단 불편</button>
+          <button class="chip" data-v="산소통 휴대">산소통 휴대</button>
+          <button class="chip" data-v="인지 저하">인지 저하</button>
+          <button class="chip" data-v="보호자 동승">보호자 동승</button>
+          <button class="chip" data-v="접이식 휠체어">접이식 휠체어</button>
+        </div>
+        <!-- 특수 상태 선택 시에만 노출 -->
+        <div class="alert" id="careAlert">
+          <b>차량 확인이 필요한 항목입니다</b>
+          산소통·전동휠체어는 차량과 기사 확인이 필요합니다. 예약 후 담당자가 전화로 안내드립니다.
+        </div>
       </div>
 
-      <div class="hint warn" id="careWarn" hidden>산소통·전동휠체어는 차량 확인이 필요합니다. 예약 후 담당자가 전화로 안내드립니다.</div>
+      <div class="field">
+        <label for="preferDriver">전담 기사 (선택)</label>
+        <select id="preferDriver"><option value="">지정 안 함 — 배차 후 안내</option></select>
+      </div>
 
-      <div class="field" style="margin-top:22px">
+      <div class="field">
         <label for="memo">기사님께 전달할 내용</label>
         <textarea id="memo" placeholder="예: 1층 현관 벨을 눌러주세요. 오른쪽 다리가 불편하십니다."></textarea>
       </div>
     </div>
+  </div>
 
-    <div class="sec-head"><span class="num">03</span><h2>요금 · 예약금</h2></div>
+  <!-- 03 요금 · 예약금 ------------------------------------------------ -->
+  <div class="sec">
+    <div class="sec-head"><span class="n">03</span><h2>요금 · 예약금</h2></div>
+    <div class="sec-sub">결제 전 금액과 상태를 확인해 주세요.</div>
+    <div class="sec-body">
 
-    <div class="group">
       <div class="summary">
-        <div class="srow"><span>예상 운임</span><b id="sumFare">—</b></div>
-        <div class="srow"><span>예약금</span><b id="sumFee">—</b></div>
+        <div class="srow"><span>예상 운임</span><b class="money" id="sumFare">—</b></div>
+        <div class="srow"><span>예약금</span><b class="money" id="sumFee">—</b></div>
         <div class="srow"><span>결제 상태</span><span class="badge" id="payBadge">입금 전</span></div>
       </div>
-      <p class="hint" id="payHint">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다. 나머지 금액은 기사님 수입입니다.</p>
+      <div class="note" id="payHint">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다.</div>
+
       <div style="height:16px"></div>
-      <button class="btn outline" id="payBtn">예약금 입금</button>
-      <div style="height:12px"></div>
+      <button class="btn bronze" id="payBtn">예약금 입금</button>
       <button class="btn primary" id="submitBtn">예약 확정</button>
-      <p class="hint" style="text-align:center;margin-top:14px">
-        <a href="privacy.html" style="color:var(--muted);text-decoration:underline">개인정보처리방침</a>
-      </p>
-    </div>
-
-    <div class="sec-head"><span class="num">INFO</span><h2>이용 안내</h2></div>
-    <div class="notice" style="margin:0 var(--pad)">
-      <div class="nrow"><b>예약금</b><span>입금 확인 후 예약이 확정됩니다. 나머지 금액은 기사님 수입입니다.</span></div>
-      <div class="nrow"><b>취소</b><span>24시간 전까지 전액 환불, 당일 취소는 50%가 공제됩니다.</span></div>
-      <div class="nrow"><b>변경</b><span>날짜·시간 변경은 하루 전까지 앱 문의로 접수해 주세요.</span></div>
-      <div class="nrow"><b>동행</b><span>승하차 도움과 병원 접수 동행까지 선택할 수 있습니다.</span></div>
-    </div>
-
-    <div class="inq-card">
-      <div><b>문의</b><small>앱으로 접수하시면 확인 후 연락드립니다</small></div>
-      <button class="go" id="inquiryCta">문의하기</button>
-    </div>
-    <div style="height:24px"></div>
-  </section>
-
-  <!-- ========== 내 예약 ========== -->
-  <section class="view" id="v-list">
-    <div class="sec-head"><span class="num">02</span><h2>내 예약</h2></div>
-    <div id="list"></div>
-  </section>
-
-  <!-- ========== 가족 ========== -->
-  <section class="view" id="v-family">
-    <div class="sec-head"><span class="num">03</span><h2>가족</h2></div>
-    <div class="group">
-      <div class="field"><label for="fName">어르신 성함</label><input id="fName" placeholder="예: 김순자"></div>
-      <div class="row2">
-        <div class="field"><label for="fAge">연령</label><input id="fAge" inputmode="numeric" placeholder="예: 78"></div>
-        <div class="field"><label for="fHosp">단골 병원</label><input id="fHosp" placeholder="예: 서울아산병원"></div>
+      <div class="note" style="justify-content:center">
+        <a href="privacy.html" style="color:var(--muted)">개인정보처리방침</a>
       </div>
-      <div class="field"><label for="fNeeds">평소 불편한 점</label><input id="fNeeds" placeholder="예: 보행 보조 필요"></div>
-      <button class="btn primary" id="fAdd">등록</button>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</section>
+
+<!-- ══════════════ 내 예약 ══════════════ -->
+<section class="view" id="v-list">
+  <div class="sec-head" style="margin:22px 18px 8px"><span class="n">02</span><h2>내 예약</h2></div>
+  <div style="padding:0 16px" id="list"></div>
+</section>
+
+<!-- ══════════════ 가족 ══════════════ -->
+<section class="view" id="v-family">
+  <div class="sec-head" style="margin:22px 18px 8px"><span class="n">03</span><h2>가족</h2></div>
+  <div style="padding:0 16px">
+    <div class="sec" style="margin:0 0 12px">
+      <div class="sec-body">
+        <div class="field"><label for="fName">어르신 성함</label><input id="fName" placeholder="예: 김순자"></div>
+        <div class="row2">
+          <div class="field"><label for="fAge">연령</label><input id="fAge" inputmode="numeric" placeholder="예: 78"></div>
+          <div class="field"><label for="fHosp">단골 병원</label><input id="fHosp" placeholder="예: 서울아산병원"></div>
+        </div>
+        <div class="field"><label for="fNeeds">평소 불편한 점</label><input id="fNeeds" placeholder="예: 보행 보조 필요"></div>
+        <button class="btn primary" id="fAdd">등록</button>
+      </div>
     </div>
     <div id="familyList"></div>
-  </section>
+  </div>
+</section>
 
-  <!-- ========== 파트너 ========== -->
-  <section class="view" id="v-org">
-    <div class="sec-head"><span class="num">04</span><h2>파트너 라운지</h2></div>
+<!-- ══════════════ 파트너 ══════════════ -->
+<section class="view" id="v-org">
+  <div class="sec-head" style="margin:22px 18px 8px"><span class="n">04</span><h2>파트너 라운지</h2></div>
+  <div style="padding:0 16px">
     <div class="stats">
       <div class="stat"><b id="sTotal">0</b><span>이번 달 예약</span></div>
       <div class="stat"><b id="sDone">0</b><span>완료</span></div>
       <div class="stat"><b id="sLong">0</b><span>지방 이동</span></div>
     </div>
-    <div id="orgList"></div>
-    <div class="card">
-      <b style="font-family:var(--serif);font-size:19px">정기 이용 (기관)</b>
-      <div class="m">월 8회 · 회당 120,000원 (3시간 기준) · 월 960,000원</div>
-      <div class="m">정기 배차 등록, 월 단위 정산, 담당자 계정 여러 개 발급.</div>
+    <div class="sec" style="margin:12px 0 0">
+      <div class="sec-body">
+        <b style="font-family:var(--serif);font-size:18px">정기 이용 (기관)</b>
+        <p style="margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.7">
+          월 8회 · 회당 120,000원 (3시간 기준) · 월 960,000원<br>
+          정기 배차 등록, 월 단위 정산, 담당자 계정 여러 개 발급.
+        </p>
+      </div>
     </div>
-    <div class="card">
-      <b style="font-family:var(--serif);font-size:19px">기관 제휴 안내</b>
-      <div class="m">입소자 이동을 기관 단위로 위탁받습니다. 담당자가 예약을 올리고 이동 결과를 한 화면에서 확인합니다.</div>
-      <div style="height:14px"></div>
-      <button class="btn outline" id="orgInquiry">제휴 문의</button>
+    <div class="sec" style="margin:12px 0 0">
+      <div class="sec-body">
+        <b style="font-family:var(--serif);font-size:18px">기관 제휴</b>
+        <p style="margin:8px 0 14px;font-size:14px;color:var(--muted);line-height:1.7">
+          입소자 이동을 기관 단위로 위탁받습니다. 담당자가 예약을 올리고 이동 결과를 한 화면에서 확인합니다.
+        </p>
+        <button class="btn outline" data-open="inqModal">제휴 문의</button>
+      </div>
     </div>
-    <div style="height:24px"></div>
-  </section>
+  </div>
+</section>
 </div>
 
-<!-- sticky summary -->
+<!-- 하단 요약 (예약 탭에서만) -->
 <div class="sticky" id="sticky">
-  <div class="i"><span>예상 운임</span><b id="stFare">—</b></div>
-  <div class="i"><span>예약금</span><b id="stFee">—</b></div>
+  <div class="i"><span>예상 운임</span><b class="money" id="stFare">—</b></div>
+  <div class="i"><span>예약금</span><b class="money" id="stFee">—</b></div>
   <button class="go" id="stGo">예약 확정</button>
 </div>
 
-<!-- bottom nav -->
+<!-- 하단 탭 -->
 <nav class="nav">
   <div class="in">
     <button class="on" data-tab="book"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>예약</span></button>
@@ -433,33 +453,34 @@ a{color:inherit}
   </div>
 </nav>
 
-<!-- 예약금 입금 -->
+<!-- 예약금 입금 모달 -->
 <div class="modal" id="payModal">
   <div class="sheet">
     <h3>예약금 입금</h3>
     <p>아래 계좌로 입금한 뒤 [입금했어요]를 눌러주세요. 관리자 확인 후 예약이 확정됩니다.</p>
-    <div class="amount"><span>예약금</span><b id="payAmount">7,000원</b></div>
+    <div class="amount"><span>예약금</span><b class="money" id="payAmount">—</b></div>
     <div class="bank">
       <div class="b">국민은행</div>
       <div class="n" id="acctNo">0691-01-04-233695</div>
       <div class="o">예금주 윤현철</div>
     </div>
+    <div style="height:12px"></div>
     <button class="btn outline" id="copyAcct">계좌번호 복사</button>
     <button class="btn primary" id="paidBtn">입금했어요</button>
-    <button class="btn outline" id="closePay">닫기</button>
+    <button class="btn outline" data-close="payModal">닫기</button>
   </div>
 </div>
 
-<!-- 문의 -->
+<!-- 문의 모달 -->
 <div class="modal" id="inqModal">
   <div class="sheet">
     <h3>문의</h3>
     <p>확인 후 연락드립니다.</p>
-    <div class="field"><label for="iqName">성함</label><input id="iqName" placeholder="성함"><div class="err">성함을 입력해 주세요.</div></div>
-    <div class="field"><label for="iqPhone">연락처</label><input id="iqPhone" inputmode="tel" placeholder="010-0000-0000"><div class="err">연락처를 확인해 주세요.</div></div>
+    <div class="field" data-field="iqName"><label for="iqName">성함</label><input id="iqName"><div class="err">성함을 입력해 주세요.</div></div>
+    <div class="field" data-field="iqPhone"><label for="iqPhone">연락처</label><input id="iqPhone" inputmode="tel"><div class="err">연락처를 확인해 주세요.</div></div>
     <div class="field"><label for="iqMsg">문의 내용</label><textarea id="iqMsg" placeholder="예: 어머니 투석 이동 문의"></textarea></div>
     <button class="btn primary" id="iqSend">보내기</button>
-    <button class="btn outline" id="iqCancel">닫기</button>
+    <button class="btn outline" data-close="inqModal">닫기</button>
   </div>
 </div>
 
@@ -468,76 +489,73 @@ a{color:inherit}
   <div class="sheet">
     <h3>홈 화면에 추가</h3>
     <p id="helpBody"></p>
-    <button class="btn outline" id="helpClose">닫기</button>
+    <button class="btn outline" data-close="helpModal">닫기</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============================================================
-   SOKEN app — modules
-   1) Store   2) API   3) Format   4) State   5) Render
-   6) Validate 7) Deposit 8) Booking 9) Elders 10) Inquiry 11) PWA
-   ============================================================ */
-
-/* ---------- 1. Store (localStorage) ---------- */
-const Store = {
-  get(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }catch(e){ return fallback; } },
-  set(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
+/* =========================================================================
+   0. 유틸 & 상태
+   ========================================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const digits = v => String(v || '').replace(/\D/g, '');
+const toast = (msg) => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400);
 };
 
-/* ---------- 2. API ----------
-   서버 계약: POST {action, payload} → {ok, ...}
-   action: createBooking / updateStatus / inquiry / registerDriver / approveDriver
-   ------------------------------------------------------------ */
+/* 요금표 — 시내/지방에 따라 시간 옵션이 달라진다 */
+const RATES = {
+  '서울 시내':    { 3: 140000, 5: 220000, 8: 330000 },
+  '서울 → 지방':  { 4: 260000, 8: 480000 }
+};
+
+const state = {
+  tab: 'book',
+  area: '서울 시내',   // 기본값: 서울 시내
+  hours: 3,
+  trip: '편도',        // 기본값: 편도
+  elderId: null,
+  deposit: 'none'      // none | requested | confirmed
+};
+
+let elders   = store.get('vc_elders', []);
+let bookings = store.get('vc_bookings', []);
+
+/* =========================================================================
+   1. API 계층 — UI와 분리. base만 바꾸면 다른 서버로 교체 가능
+   ========================================================================= */
 const API = {
-  base: Store.get('soken_api', '') || 'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec',
+  base: store.get('soken_api', '') ||
+        'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec',
   async post(action, payload){
     if (!this.base) return null;
     try{
-      const r = await fetch(this.base, {
-        method:'POST',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
+      const res = await fetch(this.base, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },  // Apps Script CORS 회피
         body: JSON.stringify({ action, payload })
       });
-      return await r.json();
+      return await res.json();
     }catch(e){ return null; }
   },
-  async list(){
-    if (!this.base) return { ok:false };
-    try{ return await fetch(this.base + '?action=list&t=' + Date.now()).then(r => r.json()); }
-    catch(e){ return { ok:false }; }
-  },
-  createBooking(payload){ return this.post('createBooking', payload); },
-  requestDeposit(id){ return this.post('updateStatus', { id, status:'입금대기' }); },
-  inquiry(payload){ return this.post('inquiry', payload); }
+  createBooking(p){ return this.post('createBooking', p); },
+  /* 계좌이체는 '입금대기'로 내려 관리자 확인 전 배차를 막는다 */
+  requestDeposit(id){ return this.post('updateStatus', { id, status: '입금대기' }); },
+  inquiry(p){ return this.post('inquiry', p); }
 };
 
-/* ---------- 3. Format ---------- */
-const Fmt = {
-  won(n){ return (Number(n)||0).toLocaleString('ko-KR') + '원'; },
-  tel(v){ return String(v||'').replace(/\D/g,''); }
-};
-
-/* ---------- 4. State ---------- */
-const RATES = {
-  '서울 시내': { 3:140000, 5:220000, 8:330000 },
-  '서울 → 지방': { 4:260000, 8:480000 }
-};
-const state = {
-  area:'서울 시내',
-  hours:3,
-  elderId:null,
-  deposit:'none'      // none → requested → (server) confirmed
-};
-let elders = Store.get('vc_elders', []);
-let bookings = Store.get('vc_bookings', []);
-
-const $  = (s, root=document) => root.querySelector(s);
-const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
-
-/* ---------- 5. Derived values ---------- */
+/* =========================================================================
+   2. 요금 계산 — 화면·모달·요약바가 모두 이 함수만 사용 (불일치 방지)
+   ========================================================================= */
 function calc(){
   const fare = RATES[state.area][state.hours] || 0;
   let fee = Math.round(fare * 0.05);
@@ -546,382 +564,410 @@ function calc(){
   return { fare, fee };
 }
 
-/* ---------- 6. Validation ---------- */
-const Valid = {
-  phone(v){ return Fmt.tel(v).length >= 9 && Fmt.tel(v).length <= 11; },
-  mark(id, ok){
-    const field = $('#'+id)?.closest('.field');
-    if (field) field.classList.toggle('invalid', !ok);
-    return ok;
-  },
-  booking(){
-    const from = $('#from').value.trim();
-    const to = $('#to').value.trim();
-    const date = $('#date').value;
-    const time = $('#time').value;
-    const roundTrip = state.area !== '서울 시내' && $('#trip').value === '왕복';
-    const ret = $('#returnTime').value;
-
-    let ok = true;
-    ok = Valid.mark('gName', ($('#gName')?.value.trim().length || 0) >= 2) && ok;
-    ok = Valid.mark('gPhone', Valid.phone($('#gPhone')?.value)) && ok;
-    ok = Valid.mark('from', !!from) && ok;
-    ok = Valid.mark('to', !!to) && ok;
-    ok = Valid.mark('date', !!date) && ok;
-    ok = Valid.mark('time', !!time) && ok;
-    if (roundTrip){
-      const bad = !ret || (time && ret <= time);
-      ok = Valid.mark('returnTime', !bad) && ok;
-    }
-    if (!state.elderId){ toast('어르신을 먼저 선택해 주세요'); ok = false; }
-    return ok;
+/* =========================================================================
+   3. 입력 검증
+   - blur: 해당 필드만 검사
+   - submit: 전체 검사
+   - 오류 문구는 .field.invalid 일 때만 표시 (초기 숨김)
+   ========================================================================= */
+const rules = {
+  from:  v => !!v.trim(),
+  to:    v => !!v.trim(),
+  date:  v => !!v,
+  time:  v => !!v,
+  gName: v => v.trim().length >= 2,
+  gPhone: v => { const n = digits(v); return n.length >= 9 && n.length <= 11; },
+  returnTime: () => {
+    if (state.area === '서울 시내' || $('#trip').value !== '왕복') return true;
+    const t = $('#time').value, r = $('#returnTime').value;
+    return !!r && (!t || r > t);
   }
 };
 
-/* ---------- 7. Deposit state machine ---------- */
+function checkField(name){
+  const el = $(`[data-field="${name}"]`);
+  if (!el) return true;
+  const input = el.querySelector('input,select,textarea');
+  const ok = rules[name] ? rules[name](input.value) : true;
+  el.classList.toggle('invalid', !ok);
+  return ok;
+}
+
+function validateAll(){
+  let ok = true;
+  // 조건부로 숨겨진 필드는 검증하지 않는다
+  ['from','to','date','time','gName','gPhone'].forEach(n => { ok = checkField(n) && ok; });
+  if (state.area !== '서울 시내' && $('#trip').value === '왕복') ok = checkField('returnTime') && ok;
+  if (!state.elderId){ toast('어르신을 먼저 선택해 주세요'); ok = false; }
+  if (!ok){
+    const first = $('.field.invalid');
+    if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+  return ok;
+}
+
+/* =========================================================================
+   4. 입금 상태 머신: none → requested → (관리자 확인) confirmed
+   ========================================================================= */
 const Deposit = {
-  labels: {
-    none:      { text:'입금 전',        cls:'' },
-    requested: { text:'입금 확인 요청됨', cls:'wait' },
-    confirmed: { text:'예약 확정',      cls:'done' }
-  },
-  set(next){
-    state.deposit = next;
-    Deposit.render();
-  },
+  set(next){ state.deposit = next; Deposit.render(); },
   render(){
     const { fee } = calc();
-    const meta = Deposit.labels[state.deposit];
-    $('#payBadge').textContent = meta.text;
-    $('#payBadge').className = 'badge ' + meta.cls;
-    $('#payAmount').textContent = Fmt.won(fee);
+    const map = {
+      none:      ['입금 전', '', '예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다.'],
+      requested: ['입금 확인 요청됨', 'wait', '입금 확인을 요청했습니다. 관리자 확인 후 예약이 확정됩니다.'],
+      confirmed: ['예약 확정', 'done', '예약이 확정되었습니다. 배차 후 연락드립니다.']
+    }[state.deposit];
+
+    $('#payBadge').textContent = map[0];
+    $('#payBadge').className = 'badge ' + map[1];
+    $('#payHint').textContent = map[2];
+    $('#payAmount').textContent = won(fee);
 
     const btn = $('#payBtn');
-    if (state.deposit === 'none'){
-      btn.disabled = false; btn.textContent = '예약금 입금';
-      $('#payHint').textContent = '예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다. 나머지 금액은 기사님 수입입니다.';
-    } else if (state.deposit === 'requested'){
-      btn.disabled = true; btn.textContent = '입금 확인 중';
-      $('#payHint').textContent = '입금 확인을 요청했습니다. 관리자 확인 후 예약이 확정됩니다.';
-    } else {
-      btn.disabled = true; btn.textContent = '예약 확정됨';
-      $('#payHint').textContent = '예약이 확정되었습니다. 배차 후 연락드립니다.';
-    }
+    btn.disabled = state.deposit !== 'none';
+    btn.textContent = state.deposit === 'none' ? '예약금 입금'
+                    : state.deposit === 'requested' ? '입금 확인 중' : '예약 확정됨';
   }
 };
 
-/* ---------- 8. Booking ---------- */
-const Booking = {
-  renderElders(){
-    const box = $('#elders');
+/* =========================================================================
+   5. 탭 전환 — 단일 활성 뷰. 상단(문의)은 탭이 아니라 모달
+   ========================================================================= */
+function go(tab){
+  state.tab = tab;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
+  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  // 하단 요약바는 예약 탭에서만
+  $('#sticky').classList.toggle('show', tab === 'book' && calc().fare > 0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'list') renderList();
+  if (tab === 'family') renderFamily();
+  if (tab === 'org') renderOrg();
+}
+
+/* =========================================================================
+   6. 렌더 — 어르신 · 시간 · 요약 · 목록 · 가족 · 파트너
+   ========================================================================= */
+function renderElders(){
+  const box = $('#elders');
+  if (!elders.length){
+    box.innerHTML = `<button class="el add" data-add="1">+ 어르신 등록</button>`;
+  } else {
     box.innerHTML = elders.map(e => `
       <button class="el ${e.id === state.elderId ? 'on' : ''}" data-id="${e.id}">
         <b>${e.name}</b>
-        <span>${e.age ? e.age + '세' : ''}${e.needs ? ' · ' + e.needs : ''}</span>
+        <span>${e.age ? e.age + '세' : '연령 미등록'}</span>
         <span>${e.hosp || '병원 미등록'}</span>
-      </button>`).join('') +
-      '<button class="el add" data-add="1">+ 추가</button>';
-
-    $$('.el', box).forEach(b => b.onclick = () => {
-      if (b.dataset.add){ go('family'); return; }
-      state.elderId = b.dataset.id;
-      Booking.renderElders();
-    });
-  },
-
-  renderHours(){
-    const hours = Object.keys(RATES[state.area]).map(Number);
-    if (!hours.includes(state.hours)) state.hours = hours[0];
-    const box = $('#segHours');
-    box.innerHTML = hours.map(h =>
-      `<button class="${h === state.hours ? 'on' : ''}" data-h="${h}">${h}시간</button>`).join('');
-    $$('button', box).forEach(b => b.onclick = () => {
-      state.hours = Number(b.dataset.h);
-      Booking.renderHours();
-    });
-    $('#rateNote').textContent =
-      `${state.area} · ${state.hours}시간 ${Fmt.won(RATES[state.area][state.hours])} · 대기 30분 포함 · 통행료·주차비 별도`;
-  },
-
-  renderSummary(){
-    const { fare, fee } = calc();
-    $('#sumFare').textContent = fare ? Fmt.won(fare) : '—';
-    $('#sumFee').textContent = fee ? Fmt.won(fee) : '—';
-    $('#stFare').textContent = fare ? Fmt.won(fare) : '—';
-    $('#stFee').textContent = fee ? Fmt.won(fee) : '—';
-    $('#sticky').classList.toggle('show', !!fare && currentTab === 'book');
-    Deposit.render();
-  },
-
-  async submit(){
-    if (!Valid.booking()) return;
-    if (state.deposit !== 'requested'){ toast('예약금을 먼저 입금해 주세요'); return; }
-
-    const e = elders.find(x => x.id === state.elderId);
-    const { fare, fee } = calc();
-    const roundTrip = state.area !== '서울 시내' && $('#trip').value === '왕복';
-    const payload = {
-      guardian: $('#gName')?.value.trim() || '',
-      phone: $('#gPhone')?.value.trim() || '',
-      elder: e.name,
-      area: state.area,
-      region: state.area === '서울 시내' ? '' : $('#region').value,
-      from: $('#from').value.trim(),
-      to: $('#to').value.trim(),
-      date: "'" + $('#date').value,
-      time: "'" + $('#time').value,
-      hours: state.hours,
-      fare, fee,
-      assist: $('#assist').value,
-      needs: $$('#needs .chip.on').map(c => c.dataset.v),
-      memo: $('#memo').value.trim(),
-      roundTrip, returnTime: roundTrip ? $('#returnTime').value : ''
-    };
-
-    // 로컬 기록 (즉시 화면 반영)
-    bookings.unshift({
-      id:'b' + Date.now(), ...payload,
-      status:'입금확인중', at:new Date().toISOString()
-    });
-    Store.set('vc_bookings', bookings);
-    Booking.renderList();
-
-    // 서버 전송 → 상태 '입금대기'
-    const created = await API.createBooking(payload);
-    if (created?.id) await API.requestDeposit(created.id);
-
-    toast('예약 접수 · 입금 확인 후 확정됩니다');
-    resetForm();
-    go('list');
+      </button>`).join('') + `<button class="el add" data-add="1">+ 추가</button>`;
   }
-};
-
-/* ---------- 9. Navigation & toast ---------- */
-let currentTab = 'book';
-function go(tab){
-  currentTab = tab;
-  ['book','list','family','org'].forEach(k => {
-    const v = $('#v-' + k); if (v) v.classList.toggle('on', k === tab);
+  $$('.el', box).forEach(b => b.onclick = () => {
+    if (b.dataset.add){ go('family'); return; }
+    state.elderId = b.dataset.id;
+    renderElders();
   });
-  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  const st = $('#sticky');
-  if (st) st.classList.toggle('show', tab === 'book' && calc().fare > 0);
-  window.scrollTo({ top:0, behavior:'smooth' });
-}
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('on'), 2400);
 }
 
-/* ---------- 10. Lists (내 예약 · 가족 · 파트너) ---------- */
-Booking.renderList = function(){
+function renderHours(){
+  const hours = Object.keys(RATES[state.area]).map(Number);
+  if (!hours.includes(state.hours)) state.hours = hours[0];
+  const box = $('#segHours');
+  box.innerHTML = hours.map(h =>
+    `<button class="${h === state.hours ? 'on' : ''}" data-h="${h}">${h}시간</button>`).join('');
+  $$('button', box).forEach(b => b.onclick = () => {
+    state.hours = Number(b.dataset.h);
+    renderHours(); renderSummary();
+  });
+  $('#rateNote').textContent =
+    `${state.area} · ${state.hours}시간 ${won(RATES[state.area][state.hours])} · 대기 30분 포함 · 통행료·주차비 별도`;
+}
+
+function renderSummary(){
+  const { fare, fee } = calc();
+  $('#sumFare').textContent = fare ? won(fare) : '—';
+  $('#sumFee').textContent  = fee ? won(fee) : '—';
+  $('#stFare').textContent  = fare ? won(fare) : '—';
+  $('#stFee').textContent   = fee ? won(fee) : '—';
+  Deposit.render();
+}
+
+function renderList(){
   const box = $('#list');
   if (!bookings.length){
-    box.innerHTML = '<div class="card"><div class="m">예약 내역이 없습니다.</div></div>';
+    box.innerHTML = `
+      <div class="empty">
+        <b>아직 예약이 없습니다</b>
+        <p>어르신의 이동을 예약하면<br>진행 상태를 여기에서 확인할 수 있습니다.</p>
+        <button class="btn primary" data-go="book">예약하러 가기</button>
+      </div>`;
+    $('[data-go="book"]', box).onclick = () => go('book');
     return;
   }
-  const badge = s => s === '입금확인중' ? 'wait' : (s === '확정' ? 'done' : '');
-  box.innerHTML = bookings.map(b => `
-    <div class="card">
+  box.innerHTML = bookings.map(b => {
+    const cls = b.status === '입금확인중' ? 'wait' : (b.status === '확정' ? 'done' : '');
+    return `<div class="item">
       <div class="top">
-        <div><div class="t">${b.date?.replace(/^'/,'') || ''} ${b.time?.replace(/^'/,'') || ''}</div>
-        <div class="m">${b.elder || ''} · ${b.area || ''}</div></div>
-        <span class="badge ${badge(b.status)}">${b.status || '접수'}</span>
+        <div>
+          <div class="t num">${(b.date || '').replace(/^'/,'')} ${(b.time || '').replace(/^'/,'')}</div>
+          <div class="m">${b.elder || ''} · ${b.area || ''}</div>
+        </div>
+        <span class="badge ${cls}">${b.status || '접수'}</span>
       </div>
       <div class="m">${b.from || ''} → ${b.to || ''}</div>
-      <div class="money"><span>운임 <b>${Fmt.won(b.fare)}</b></span><span>예약금 <b>${Fmt.won(b.fee)}</b></span></div>
-    </div>`).join('');
-};
+      <div class="line"><span>운임 <b class="money">${won(b.fare)}</b></span><span>예약금 <b class="money">${won(b.fee)}</b></span></div>
+    </div>`;
+  }).join('');
+}
 
 function renderFamily(){
   const box = $('#familyList');
-  if (!elders.length){ box.innerHTML = ''; return; }
+  if (!elders.length){
+    box.innerHTML = `<div class="empty"><b>등록된 어르신이 없습니다</b><p>어르신을 등록하면 예약할 때 바로 선택할 수 있습니다.</p></div>`;
+    return;
+  }
   box.innerHTML = elders.map(e => `
-    <div class="card">
-      <div class="top"><div class="t">${e.name}</div><span class="badge">${e.age ? e.age + '세' : ''}</span></div>
-      <div class="m">${e.hosp || '병원 미등록'}${e.needs ? ' · ' + e.needs : ''}</div>
+    <div class="item">
+      <div class="top">
+        <div><div class="t">${e.name}</div><div class="m">${e.hosp || '병원 미등록'}${e.needs ? ' · ' + e.needs : ''}</div></div>
+        <span class="badge">${e.age ? e.age + '세' : '연령 미등록'}</span>
+      </div>
     </div>`).join('');
 }
 
 function renderOrg(){
-  const month = new Date().toISOString().slice(0,7);
-  const mine = bookings.filter(b => (b.at || '').slice(0,7) === month);
+  const month = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+  const mine = bookings.filter(b => String(b.at || '').slice(0, 7) === month);
   $('#sTotal').textContent = mine.length;
   $('#sDone').textContent = mine.filter(b => b.status === '확정').length;
   $('#sLong').textContent = mine.filter(b => b.area === '서울 → 지방').length;
-  $('#orgList').innerHTML = '';
+}
+
+/* =========================================================================
+   7. 예약 제출 — 검증 → 로컬 저장 → 서버 2단 저장 → 상태 '입금대기'
+   ========================================================================= */
+async function submitBooking(){
+  if (!validateAll()) return;
+  if (state.deposit !== 'requested'){ toast('예약금을 먼저 입금해 주세요'); return; }
+
+  const elder = elders.find(e => e.id === state.elderId);
+  const { fare, fee } = calc();
+  const roundTrip = state.area !== '서울 시내' && $('#trip').value === '왕복';
+
+  const payload = {
+    guardian: $('#gName').value.trim(),
+    phone: $('#gPhone').value.trim(),
+    elder: elder.name,
+    area: state.area,
+    region: state.area === '서울 시내' ? '' : $('#region').value,
+    from: $('#from').value.trim(),
+    to: $('#to').value.trim(),
+    /* 시트가 날짜/시간을 숫자로 해석하지 않도록 앞에 ' 를 붙여 텍스트로 저장 */
+    date: "'" + $('#date').value,
+    time: "'" + $('#time').value,
+    hours: state.hours,
+    fare, fee,
+    assist: $('#assist').value,
+    needs: $$('#needs .chip.on').map(c => c.dataset.v),
+    memo: $('#memo').value.trim(),
+    roundTrip,
+    returnTime: roundTrip ? $('#returnTime').value : ''
+  };
+
+  bookings.unshift({ id: 'b' + Date.now(), ...payload, status: '입금확인중', at: new Date().toISOString() });
+  store.set('vc_bookings', bookings);
+
+  const created = await API.createBooking(payload);   // 1) 예약 생성
+  if (created && created.id) await setDepositPending(created.id);   // 2) 입금대기로 전환
+
+  toast('예약이 접수되었습니다 · 입금 확인 후 확정됩니다');
+  resetForm();
+  go('list');
+}
+
+/* 시트 반영 지연/순간 오류에 대비해 3회까지 재시도 */
+async function setDepositPending(id){
+  for (let i = 0; i < 3; i++){
+    const res = await API.requestDeposit(id);
+    if (res && res.ok) return true;
+    await new Promise(r => setTimeout(r, 700));
+  }
+  return false;
 }
 
 function resetForm(){
-  ['from','to','memo'].forEach(id => { const el = $('#'+id); if (el) el.value = ''; });
+  ['from','to','memo'].forEach(id => { const el = $('#' + id); if (el) el.value = ''; });
   $$('#needs .chip').forEach(c => c.classList.remove('on'));
-  $('#careWarn').hidden = true;
+  $('#careAlert').classList.remove('show');
   Deposit.set('none');
 }
 
-/* ---------- 11. Elders ---------- */
-function addElder(){
-  const name = $('#fName').value.trim();
-  if (name.length < 2){ toast('성함을 확인해 주세요'); return; }
-  const elder = {
-    id: 'e' + Date.now(),
-    name,
-    age: $('#fAge').value.trim(),
-    hosp: $('#fHosp').value.trim(),
-    needs: $('#fNeeds').value.trim()
-  };
-  elders.push(elder);
-  Store.set('vc_elders', elders);
-  state.elderId = elder.id;
-  $('#fName').value = ''; $('#fAge').value = ''; $('#fHosp').value = ''; $('#fNeeds').value = '';
-  renderFamily(); Booking.renderElders(); renderOrg();
-  toast('어르신을 등록했습니다');
-  go('book');
+/* =========================================================================
+   8. 모달 — 한 번에 하나만 열리도록 관리 (상태 꼬임 방지)
+   ========================================================================= */
+let openModalId = null;
+function openModal(id){
+  if (openModalId) $('#' + openModalId).classList.remove('on');
+  openModalId = id;
+  $('#' + id).classList.add('on');
+}
+function closeModal(){
+  if (openModalId) $('#' + openModalId).classList.remove('on');
+  openModalId = null;
 }
 
-/* ---------- 12. Inquiry ---------- */
-function openInquiry(){
-  $('#inqModal').classList.add('on');
-  if (!$('#iqName').value) $('#iqName').value = $('#gName')?.value || '';
-  if (!$('#iqPhone').value) $('#iqPhone').value = $('#gPhone')?.value || '';
-}
-async function sendInquiry(){
-  const name = $('#iqName').value.trim();
-  const phone = $('#iqPhone').value.trim();
-  const msg = $('#iqMsg').value.trim();
-  let ok = Valid.mark('iqName', name.length >= 2);
-  ok = Valid.mark('iqPhone', Valid.phone(phone)) && ok;
-  if (!ok) return;
-  await API.inquiry({ name, phone, msg });
-  $('#inqModal').classList.remove('on');
-  toast('문의가 접수되었습니다 · 확인 후 연락드립니다');
-  $('#iqMsg').value = '';
-}
-
-/* ---------- 13. Deposit modal ---------- */
-function openPay(){
-  const { fee } = calc();
-  $('#payAmount').textContent = Fmt.won(fee);
-  $('#payModal').classList.add('on');
-}
-async function copyAccount(){
-  const num = '06910104233695';
-  try{
-    if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(num); }
-    else {
-      const ta = document.createElement('textarea');
-      ta.value = num; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-    }
-    toast('계좌번호가 복사되었습니다');
-  }catch(e){ toast('길게 눌러 복사해 주세요'); }
-}
-function confirmDeposit(){
-  if (state.deposit !== 'none'){ $('#payModal').classList.remove('on'); return; }
-  Deposit.set('requested');
-  $('#payModal').classList.remove('on');
-  toast('입금 확인 후 예약이 확정됩니다');
-}
-
-/* ---------- 14. PWA ---------- */
-let deferredPrompt = null;
-function setupPWA(){
-  const bar = $('#installBar');
-  if (bar && !localStorage.getItem('soken_install_hide')){
-    const standalone = matchMedia('(display-mode: standalone)').matches;
-    if (!standalone) setTimeout(() => bar.classList.add('show'), 1800);
-  }
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferredPrompt = e;
-    bar?.classList.add('show');
-  });
-  $('#installBtn')?.addEventListener('click', async () => {
-    if (deferredPrompt){ deferredPrompt.prompt(); deferredPrompt = null; return; }
-    $('#helpBody').innerHTML = '아이폰은 Safari 하단 [공유] → [홈 화면에 추가] 를 눌러주세요.<br>안드로이드는 Chrome 메뉴(⋮) → [홈 화면에 추가] 입니다.';
-    $('#helpModal').classList.add('on');
-  });
-  $('#installClose')?.addEventListener('click', () => {
-    localStorage.setItem('soken_install_hide','1'); bar?.classList.remove('show');
-  });
-  $('#helpClose')?.addEventListener('click', () => $('#helpModal').classList.remove('on'));
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-
-/* ---------- 15. Wiring ---------- */
+/* =========================================================================
+   9. 이벤트 바인딩
+   ========================================================================= */
 function bind(){
   // 탭
   $$('.nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
-  $$('.qbtn').forEach(b => b.onclick = () => {
-    if (b.dataset.go === 'book') $('#from').focus(); 
-    go(b.dataset.go);
-  });
 
-  // 구간
+  // 모달 열기/닫기 (data-open / data-close)
+  $$('[data-open]').forEach(b => b.onclick = () => {
+    if (b.dataset.open === 'inqModal'){
+      if (!$('#iqName').value) $('#iqName').value = $('#gName').value;
+      if (!$('#iqPhone').value) $('#iqPhone').value = $('#gPhone').value;
+    }
+    openModal(b.dataset.open);
+  });
+  $$('[data-close]').forEach(b => b.onclick = closeModal);
+  $$('.modal').forEach(m => m.onclick = e => { if (e.target === m) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // 구간 변경 → 조건부 필드
   $$('#segArea button').forEach(b => b.onclick = () => {
     state.area = b.dataset.area;
     $$('#segArea button').forEach(x => x.classList.toggle('on', x === b));
-    $('#fRegion').hidden = state.area === '서울 시내';
-    $('#fTrip').hidden = state.area === '서울 시내';
-    updateReturn();
-    Booking.renderHours();
-    Booking.renderSummary();
+    const isLocal = state.area === '서울 시내';
+    $('#fRegion').hidden = isLocal;        // 지방일 때만 권역
+    $('#fTrip').hidden = isLocal;          // 지방일 때만 편도/왕복
+    syncReturn();
+    renderHours(); renderSummary();
   });
 
-  // 왕복 → 귀가시간
-  $('#trip').onchange = updateReturn;
+  // 이동 방식 → 귀가 시간
+  $('#trip').onchange = syncReturn;
 
-  // 시간
+  // 특수 상태 → 안내 박스
   $$('#needs .chip').forEach(c => c.onclick = () => {
     c.classList.toggle('on');
-    const has = $$('#needs .chip.on').some(x => ['산소통 휴대','접이식 휠체어'].includes(x.dataset.v));
-    $('#careWarn').hidden = !has;
+    const special = $$('#needs .chip.on').some(x => ['산소통 휴대','접이식 휠체어'].includes(x.dataset.v));
+    $('#careAlert').classList.toggle('show', special);
+  });
+
+  // 필드 blur 검증 (초기에는 오류가 보이지 않는다)
+  $$('[data-field] input,[data-field] select,[data-field] textarea').forEach(el => {
+    el.addEventListener('blur', () => {
+      const key = el.closest('[data-field]').dataset.field;
+      if (rules[key]) checkField(key);
+    });
+    el.addEventListener('input', () => {
+      const wrap = el.closest('[data-field]');
+      if (wrap.classList.contains('invalid')) checkField(wrap.dataset.field);
+    });
   });
 
   // 예약금
-  $('#payBtn').onclick = openPay;
-  $('#copyAcct').onclick = copyAccount;
-  $('#paidBtn').onclick = confirmDeposit;
-  $('#closePay').onclick = () => $('#payModal').classList.remove('on');
-  $('#payModal').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('on'); };
-
-  // 문의
-  $('#openInquiry').onclick = openInquiry;
-  $('#inquiryCta').onclick = openInquiry;
-  $('#orgInquiry').onclick = openInquiry;
-  $('#iqSend').onclick = sendInquiry;
-  $('#iqCancel').onclick = () => $('#inqModal').classList.remove('on');
-  $('#inqModal').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('on'); };
+  $('#payBtn').onclick = () => { openModal('payModal'); };
+  $('#copyAcct').onclick = async () => {
+    const num = '06910104233695';
+    try{
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(num);
+      else {
+        const ta = document.createElement('textarea');
+        ta.value = num; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      toast('계좌번호가 복사되었습니다');
+    }catch(e){ toast('길게 눌러 복사해 주세요'); }
+  };
+  $('#paidBtn').onclick = () => {
+    if (state.deposit === 'none'){
+      Deposit.set('requested');
+      toast('입금 확인 후 예약이 확정됩니다');
+    }
+    closeModal();
+  };
 
   // 제출
-  $('#submitBtn').onclick = () => Booking.submit();
-  $('#stGo').onclick = () => Booking.submit();
+  $('#submitBtn').onclick = submitBooking;
+  $('#stGo').onclick = submitBooking;
 
-  // 가족
-  $('#fAdd').onclick = addElder;
+  // 가족 등록
+  $('#fAdd').onclick = () => {
+    const name = $('#fName').value.trim();
+    if (name.length < 2){ toast('성함을 확인해 주세요'); return; }
+    const elder = {
+      id: 'e' + Date.now(), name,
+      age: $('#fAge').value.trim(),
+      hosp: $('#fHosp').value.trim(),
+      needs: $('#fNeeds').value.trim()
+    };
+    elders.push(elder); store.set('vc_elders', elders);
+    state.elderId = elder.id;
+    ['fName','fAge','fHosp','fNeeds'].forEach(id => $('#' + id).value = '');
+    renderElders(); renderFamily(); toast('어르신을 등록했습니다');
+    go('book');
+  };
+
+  // 문의 전송
+  $('#iqSend').onclick = async () => {
+    const name = $('#iqName').value.trim();
+    const phone = $('#iqPhone').value.trim();
+    let ok = true;
+    ok = markField('iqName', name.length >= 2) && ok;
+    ok = markField('iqPhone', (() => { const n = digits(phone); return n.length >= 9 && n.length <= 11; })()) && ok;
+    if (!ok) return;
+    await API.inquiry({ name, phone, msg: $('#iqMsg').value.trim() });
+    closeModal(); toast('문의가 접수되었습니다'); $('#iqMsg').value = '';
+  };
+
+  // 날짜 최소값
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  $('#date').min = today;
+  if (!$('#date').value) $('#date').value = today;
 }
 
-function updateReturn(){
+function markField(name, ok){
+  const el = $(`[data-field="${name}"]`);
+  if (el) el.classList.toggle('invalid', !ok);
+  return ok;
+}
+
+/* 조건부: 왕복일 때만 귀가 시간 노출 */
+function syncReturn(){
   const roundTrip = state.area !== '서울 시내' && $('#trip').value === '왕복';
   $('#fReturn').hidden = !roundTrip;
 }
 
-/* ---------- 16. Init ---------- */
-(function init(){
-  // 날짜 최소값 = 오늘
-  const today = new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10);
-  $('#date').min = today;
-  if (!$('#date').value) $('#date').value = today;
+/* =========================================================================
+   10. PWA — 설치 안내는 본문 흐름을 방해하지 않도록 모달/작은 링크로만
+   ========================================================================= */
+function setupPWA(){
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+  window.addEventListener('online', () => toast('연결되었습니다'));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // 헤더 더블탭 시 설치 안내 (숨은 진입점)
+  $('.brand').addEventListener('dblclick', () => {
+    if (deferred){ deferred.prompt(); deferred = null; return; }
+    $('#helpBody').innerHTML = '아이폰: Safari 하단 [공유] → [홈 화면에 추가]<br>안드로이드: Chrome 메뉴(⋮) → [홈 화면에 추가]';
+    openModal('helpModal');
+  });
+}
 
-  Booking.renderElders();
-  Booking.renderHours();
-  Booking.renderSummary();
-  Booking.renderList();
+/* =========================================================================
+   11. 초기화
+   ========================================================================= */
+(function init(){
+  bind();
+  renderElders();
+  renderHours();
+  renderSummary();
+  renderList();
   renderFamily();
   renderOrg();
-  updateReturn();
-  bind();
   setupPWA();
-  API.list().then(d => { if (d?.ok) renderOrg(); });
 })();
 </script>
 </body>
