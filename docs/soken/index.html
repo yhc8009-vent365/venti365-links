@@ -235,6 +235,18 @@ nav button{padding:9px 0}
 .cta small{font-size:13px;opacity:.8}
 .cta a{background:#221A04;color:#F0D79A;text-decoration:none;padding:13px 18px;border-radius:12px;
   font-weight:800;font-size:15px;white-space:nowrap}
+/* 입금 안내 모달 */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;z-index:90}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:520px;margin:0 auto;background:#15161A;border-radius:22px 22px 0 0;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet h3{font-size:22px;margin:0 0 6px}
+.sheet p{font-size:15px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+.bankbox{background:#101114;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.bankbox .b{font-size:15px;color:var(--gold);font-weight:800;letter-spacing:.04em}
+.bankbox .n{font-size:27px;font-weight:900;letter-spacing:.06em;margin:10px 0 8px;word-break:break-all}
+.bankbox .o{font-size:15px;color:#CFC8BA}
+.sheet .btn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -347,8 +359,8 @@ nav button{padding:9px 0}
         <div class="prow"><span>예약금</span><b id="estFee">—</b></div>
         <div class="prow"><span>결제 상태</span><b id="payState">결제 전</b></div>
       </div>
-      <p class="hintline">예약금을 결제하시면 예약이 확정됩니다. 나머지 금액은 기사님 수입입니다. 24시간 전 취소 시 전액 환불합니다.</p>
-      <button class="btn ghost" id="payDeposit" style="margin-top:12px">예약금 결제</button>
+      <p class="hintline">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다. 나머지 금액은 기사님 수입입니다. 24시간 전 취소 시 전액 환불합니다.</p>
+      <button class="btn ghost" id="payDeposit" style="margin-top:12px">예약금 입금</button>
     </div>
 
     <div class="btnrow"><button class="btn primary" id="submit">예약 확정</button></div>
@@ -473,6 +485,20 @@ nav button{padding:9px 0}
       <button class="btn ghost" id="iqCancel" style="flex:1">닫기</button>
       <button class="btn primary" id="iqSend" style="flex:2">접수</button>
     </div>
+  </div>
+</div>
+<div class="modal" id="payModal">
+  <div class="sheet">
+    <h3>예약금 입금</h3>
+    <p>아래 계좌로 예약금을 입금해 주세요.<br>입금 후 [입금했어요]를 누르면 관리자가 확인합니다.</p>
+    <div class="bankbox">
+      <div class="b">국민은행</div>
+      <div class="n" id="acctNo">0691-01-04-233695</div>
+      <div class="o">예금주 윤현철</div>
+    </div>
+    <button class="btn ghost" id="copyAcct">계좌번호 복사</button>
+    <button class="btn primary" id="paidBtn">입금했어요</button>
+    <button class="btn ghost" id="closePay">닫기</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -615,13 +641,40 @@ nav button{padding:9px 0}
   var depositPaid = false;
   $('#payDeposit').addEventListener('click', function () {
     if (!selected) { toast('어르신을 먼저 선택해 주세요'); return; }
-    if (depositPaid) { toast('이미 결제되었습니다'); return; }
-    depositPaid = true;
-    $('#payState').textContent = '결제 완료 · 20,000원';
-    $('#payState').className = 'paid';
-    $('#payDeposit').textContent = '결제 완료 (24시간 전 취소 시 환불)';
-    $('#payDeposit').disabled = true;
-    toast('예약금이 결제되었습니다 · 30분 우선 배차');
+    if (depositPaid) { toast('이미 입금 확인 중입니다'); return; }
+    var fee = calcQuote().fee || 0;
+    $('#acctNo').textContent = '0691-01-04-233695';
+    $('#payModal').classList.add('on');
+  });
+
+  $('#closePay').addEventListener('click', function(){ $('#payModal').classList.remove('on'); });
+  $('#payModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('on'); });
+
+  $('#copyAcct').addEventListener('click', function(){
+    var t = '06910104233695';
+    function done(){ toast('계좌번호가 복사되었습니다'); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(t); });
+    } else { fallback(t); }
+    function fallback(v){
+      var ta=document.createElement('textarea'); ta.value=v; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ toast('길게 눌러 복사해 주세요'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  $('#paidBtn').addEventListener('click', function(){
+    if (!depositPaid) {
+      depositPaid = true;
+      var fee = calcQuote().fee || 0;
+      $('#payState').textContent = '입금 확인 중 · ' + fee.toLocaleString() + '원';
+      $('#payState').className = 'paid';
+      $('#payDeposit').textContent = '입금 확인 중 (관리자 확인 후 확정)';
+      $('#payDeposit').disabled = true;
+      toast('입금 확인 후 예약이 확정됩니다');
+    }
+    $('#payModal').classList.remove('on');
   });
 
   $('#submit').addEventListener('click', function () {
@@ -647,21 +700,22 @@ nav button{padding:9px 0}
       memo: $('#memo').value.trim(),
       preferDriver: $('#preferDriver').value || '',
       hours: hours, fare: (RATES[area]||{})[hours] || 0, fee: calcQuote().fee,
-      deposit: DEPOSIT, depositPaid: true,
-      status: '확정', at: new Date().toISOString()
+      deposit: (calcQuote().fee||0), depositPaid: true,
+      status: '입금확인중', at: new Date().toISOString()
     });
     save('vc_bookings', bookings);
     apiPost('createBooking', { guardian:gName, phone:gPhone, elder:e.name, area:area,
       region: area === '서울 시내' ? '' : $('#region').value, from:from, to:to,
       date:"'"+date, time:"'"+time, hours:hours, fare:(RATES[area]||{})[hours]||0, fee:calcQuote().fee,
-      assist:$('#assist').value, needs:chipVals($('#needs')), memo:$('#memo').value.trim() });
+      assist:$('#assist').value, needs:chipVals($('#needs')), memo:$('#memo').value.trim() })
+      .then(function(d){ if(d && d.id) apiPost('updateStatus', { id:d.id, status:'입금대기' }); });
     renderList(); renderJobs(); renderOrg(); refreshDrivers();
     $('#from').value = ''; $('#to').value = ''; $('#memo').value = '';
     $$('#needs .chip').forEach(function (c) { c.classList.remove('on'); });
     depositPaid = false;
-    $('#payState').textContent = '결제 전'; $('#payState').className = '';
-    $('#payDeposit').textContent = '예약금 결제'; $('#payDeposit').disabled = false; calcQuote();
-    toast('예약이 확정되었습니다 · 담당 기사 배정 후 연락드립니다');
+    $('#payState').textContent = '입금 전'; $('#payState').className = '';
+    $('#payDeposit').textContent = '예약금 입금'; $('#payDeposit').disabled = false; calcQuote();
+    toast('예약 접수 · 입금 확인 후 확정됩니다');
     go('list');
   });
 
