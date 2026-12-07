@@ -153,7 +153,20 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .el.on{border-color:var(--navy);background:#fff;box-shadow:0 0 0 1px var(--navy), 0 6px 16px -10px rgba(22,32,43,.5)}
 .el b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:3px}
 .el span{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
-.elders-hint{font-size:13.5px;color:var(--muted);margin:-6px 0 16px}
+.elder-banner{display:flex;flex-direction:column;gap:12px;padding:16px;margin:0 0 16px;
+  background:linear-gradient(180deg,#FDF8EC,#F8EFDC);border:1px solid #E3CFA4;border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.elder-banner[hidden]{display:none}
+.elder-banner .eb-t b{display:block;font-family:var(--serif);font-size:17.5px;color:#5E4718}
+.elder-banner .eb-t span{display:block;margin-top:4px;font-size:13.5px;color:#7A6236;line-height:1.6}
+.elder-banner .eb-go{min-height:48px;font-size:15.5px}
+.elder-picked{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 14px;
+  background:linear-gradient(180deg,#FBF7EC,#F6EFDF);border:1px solid #E7DCC2;border-radius:10px}
+.elder-picked[hidden]{display:none}
+.elder-picked span{font-size:12.5px;color:#8A7346}
+.elder-picked b{font-family:var(--serif);font-size:17px;color:#4A3818}
+.elder-picked button{margin-left:auto;font-size:13.5px;font-weight:800;color:#8A6420;
+  border-bottom:1px solid rgba(138,100,32,.4);padding-bottom:1px}
 .el.add{display:flex;align-items:center;justify-content:center;min-width:88px;color:var(--bronze-ink);
   font-weight:800;font-size:14px;border-style:dashed;background:transparent;box-shadow:none}
 
@@ -262,7 +275,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .amount b{font-family:var(--serif);font-size:24px}
 
 /* ── toast ──────────────────────────────────────────────── */
-.toast{position:fixed;left:50%;bottom:calc(196px + var(--sab));transform:translate(-50%,10px);
+.toast{position:fixed;left:50%;bottom:calc(236px + var(--sab));transform:translate(-50%,10px);
   background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#fff;padding:12px 18px;border-radius:11px;
   font-size:14.5px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center;
   box-shadow:0 12px 30px -12px rgba(16,22,30,.7)}
@@ -304,8 +317,23 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
         <button data-area="서울 → 지방">서울 → 지방</button>
       </div>
 
+      <!-- 미등록 상태에서만 노출되는 선등록 배너 -->
+      <div class="elder-banner" id="elderBanner">
+        <div class="eb-t">
+          <b>예약하려면 어르신을 먼저 등록해 주세요</b>
+          <span>성함·연령·단골 병원만 있으면 30초면 됩니다.</span>
+        </div>
+        <button class="btn primary eb-go" id="goFamily">가족 등록하러 가기</button>
+      </div>
+
+      <!-- 등록된 어르신이 선택된 상태 -->
+      <div class="elder-picked" id="elderPicked" hidden>
+        <span>선택된 어르신</span>
+        <b id="pickedName">—</b>
+        <button id="changeElder">가족 변경</button>
+      </div>
+
       <div class="elders" id="elders"></div>
-      <div class="elders-hint" id="eldersHint">예약하려면 어르신을 먼저 등록해 주세요.</div>
 
       <div class="field" data-field="from">
         <label for="from">출발지</label>
@@ -726,8 +754,16 @@ function renderElders(){
         <span>${e.hosp || '병원 미등록'}</span>
       </button>`).join('') + `<button class="el add" data-add="1">+ 추가</button>`;
   }
-  const hint = $('#eldersHint');
-  if (hint) hint.hidden = elders.length > 0;
+  // 어르신이 1명 이상이면 선등록 배너 숨김
+  const banner = $('#elderBanner');
+  if (banner) banner.hidden = elders.length > 0;
+
+  // 선택된 어르신 표시
+  const picked = $('#elderPicked'), pickedName = $('#pickedName');
+  const cur = elders.find(e => e.id === state.elderId);
+  if (picked) picked.hidden = !cur;
+  if (pickedName && cur) pickedName.textContent = cur.name + '님';
+
   $$('.el', box).forEach(b => b.onclick = () => {
     if (b.dataset.add){ go('family'); return; }
     state.elderId = b.dataset.id;
@@ -798,7 +834,18 @@ function renderFamily(){
         <div><div class="t">${e.name}</div><div class="m">${e.hosp || '병원 미등록'}${e.needs ? ' · ' + e.needs : ''}</div></div>
         <span class="badge">${e.age ? e.age + '세' : '연령 미등록'}</span>
       </div>
+      <div style="height:12px"></div>
+      <button class="btn outline" data-book="${e.id}">이 어르신으로 바로 예약하기</button>
     </div>`).join('');
+
+  // 카드 → 예약 탭 복귀 + 자동 선택
+  $$('[data-book]', box).forEach(b => b.onclick = () => {
+    state.elderId = b.dataset.book;
+    const who = elders.find(x => x.id === state.elderId);
+    renderElders(); renderSummary(); go('book');
+    toast((who ? who.name + '님' : '어르신') + '으로 예약합니다');
+    setTimeout(() => $('#from').focus(), 300);
+  });
 }
 
 function renderOrg(){
@@ -889,6 +936,17 @@ function bind(){
   // 탭
   $$('.nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
 
+  /* 선등록 동선: 배너 → 가족 탭 + 성함 입력란 자동 포커스 */
+  $('#goFamily').onclick = () => {
+    go('family');
+    setTimeout(() => { const el = $('#fName'); if (el) el.focus(); }, 280);
+  };
+  /* 선택 해제/변경 → 가족 탭 */
+  $('#changeElder').onclick = () => {
+    go('family');
+    setTimeout(() => { const el = $('#fName'); if (el) el.focus(); }, 280);
+  };
+
   // 모달 열기/닫기 (data-open / data-close)
   $$('[data-open]').forEach(b => b.onclick = () => {
     if (b.dataset.open === 'inqModal'){
@@ -971,10 +1029,14 @@ function bind(){
       needs: $('#fNeeds').value.trim()
     };
     elders.push(elder); store.set('vc_elders', elders);
-    state.elderId = elder.id;
     ['fName','fAge','fHosp','fNeeds'].forEach(id => $('#' + id).value = '');
-    renderElders(); renderFamily(); toast('어르신을 등록했습니다');
-    go('book');
+    renderElders(); renderFamily();
+    toast(elder.name + '님을 등록했습니다');
+    // 등록한 카드로 스크롤 (가족 탭 유지 → 카드의 '바로 예약' 버튼으로 복귀)
+    setTimeout(() => {
+      const card = document.querySelector('[data-book="' + elder.id + '"]');
+      if (card) card.scrollIntoView({ behavior:'smooth', block:'center' });
+    }, 120);
   };
 
   // 문의 전송
