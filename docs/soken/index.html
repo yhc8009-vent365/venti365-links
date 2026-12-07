@@ -374,9 +374,9 @@ nav button{padding:9px 0}
         <p>예약금을 결제하면 예약이 확정됩니다. 나머지는 기사님 수입입니다.</p></div></div>
     </div>
 
-    <div class="cta">
-      <div><b>전화로 예약하시겠어요?</b><small>평일 09:00 – 18:00</small></div>
-      <a href="tel:01086220611">전화하기</a>
+    <div class="cta" id="inquiryCta" style="cursor:pointer">
+      <div><b>궁금한 점이 있으신가요?</b><small>앱에서 문의하시면 문자로 답변드립니다</small></div>
+      <span style="background:#221A04;color:#F0D79A;padding:13px 18px;border-radius:12px;font-weight:800;font-size:15px">문의하기</span>
     </div>
 
     <p style="text-align:center;margin:10px 22px 0"><a href="privacy.html" style="color:var(--muted);font-size:11.5px;text-decoration:underline">개인정보처리방침</a></p>
@@ -815,15 +815,18 @@ nav button{padding:9px 0}
   function openInq(){ if (inq) { inq.style.display = 'flex'; } }
   function closeInq(){ if (inq) { inq.style.display = 'none'; } }
   if ($('#openInquiry')) $('#openInquiry').addEventListener('click', openInq);
+  if ($('#inquiryCta')) $('#inquiryCta').addEventListener('click', openInq);
   if ($('#orgInquiry')) $('#orgInquiry').addEventListener('click', function(e){ e.preventDefault(); openInq(); });
   if ($('#iqCancel')) $('#iqCancel').addEventListener('click', closeInq);
   if ($('#iqSend')) $('#iqSend').addEventListener('click', function(){
     var n = $('#iqName').value.trim(), ph = $('#iqPhone').value.trim();
     if (!n || ph.replace(/\D/g,'').length < 9) { toast('성함과 연락처를 확인해 주세요'); return; }
+    var msg = $('#iqMsg').value.trim();
     var list = load('vc_inq', []);
-    list.unshift({ name:n, phone:ph, msg:$('#iqMsg').value.trim(), at:new Date().toISOString() });
+    list.unshift({ name:n, phone:ph, msg:msg, at:new Date().toISOString() });
     save('vc_inq', list);
-    closeInq(); toast('상담 접수가 완료되었습니다');
+    apiPost('inquiry', { name:n, phone:ph, msg:msg });
+    closeInq(); toast('문의가 접수되었습니다 · 확인 후 연락드립니다');
     $('#iqName').value=''; $('#iqPhone').value=''; $('#iqMsg').value='';
   });
 
