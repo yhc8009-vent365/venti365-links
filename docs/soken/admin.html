@@ -29,6 +29,7 @@ main{padding:14px 16px 0}
 .time{font-size:25px;font-weight:800;line-height:1.1}
 .date{font-size:14px;color:var(--muted);margin-top:4px}
 .st{font-size:12.5px;padding:5px 11px;border-radius:999px;background:#2A2B31;color:#C9C2B4;white-space:nowrap}
+.st.입금대기{background:#3A2A14;color:#F0A64B}
 .st.접수{background:#3A2F14;color:#E9C979}.st.배차{background:#16303A;color:#7FD4E8}
 .st.완료{background:#14321F;color:#7BE0A6}.st.취소{background:#3A1A1A;color:#E88}
 .who{font-size:16.5px;font-weight:800;margin-top:12px}
@@ -74,6 +75,7 @@ main{padding:14px 16px 0}
 
 <div class="filters" id="filters">
   <button class="on" data-f="all">전체</button>
+  <button data-f="입금대기">입금대기</button>
   <button data-f="접수">접수</button>
   <button data-f="배차">배차</button>
   <button data-f="완료">완료</button>
@@ -133,7 +135,7 @@ function render(){
   else if(FILTER!=='all') rows = rows.filter(function(r){ return (r['상태']||'접수')===FILTER; });
 
   $('#sToday').textContent = ALL.filter(function(r){ return dkey(r['날짜'])===today && r['상태']!=='취소'; }).length;
-  $('#sWait').textContent = ALL.filter(function(r){ return (r['상태']||'접수')==='접수'; }).length;
+  $('#sWait').textContent = ALL.filter(function(r){ return ['입금대기','접수'].indexOf(r['상태']||'접수') >= 0; }).length;
   $('#sRun').textContent = ALL.filter(function(r){ return r['상태']==='배차'; }).length;
   $('#sDone').textContent = ALL.filter(function(r){ return r['상태']==='완료'; }).length;
 
@@ -153,6 +155,7 @@ function render(){
         (r['동행범위']||'')+(r['메모']?' · '+r['메모']:'')+'</div>':'')+
       '<div class="acts">'+
         '<a href="tel:'+String(r['연락처']||'').replace(/[^0-9]/g,'')+'"><button class="tel">전화</button></a>'+
+        (st==='입금대기'?'<button class="pri" data-pay="'+r['id']+'">입금 확인</button>':'')+
         (st==='접수'?'<button class="pri" data-pick="'+r['id']+'">기사 배차</button>':'')+
         (st!=='완료'&&st!=='취소'?'<button data-st="완료" data-id="'+r['id']+'">완료</button>':'')+
         (st!=='완료'&&st!=='취소'?'<button data-st="취소" data-id="'+r['id']+'">취소</button>':'')+
@@ -165,6 +168,15 @@ function render(){
       b.disabled=true; b.textContent='…';
       await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
         body:JSON.stringify({action:'updateStatus',payload:{id:b.dataset.id,status:b.dataset.st}})});
+      load();
+    };
+  });
+  document.querySelectorAll('[data-pay]').forEach(function(b){
+    b.onclick=async function(){
+      if(!confirm('입금을 확인했습니까?\n확인하면 예약이 접수됩니다.')) return;
+      b.disabled=true; b.textContent='확인 중…';
+      await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'updateStatus',payload:{id:b.dataset.pay,status:'접수'}})});
       load();
     };
   });
