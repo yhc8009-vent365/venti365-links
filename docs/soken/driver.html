@@ -181,6 +181,15 @@ function dlabel(v){
   const dt = new Date(k + 'T00:00:00+09:00');
   return `${Number(p[1])}월 ${Number(p[2])}일 (${'일월화수목금토'[dt.getDay()]})`;
 }
+
+/* 예전 예약의 '병원 접수 동행' 표기를 새 기준(동승)으로 정규화 */
+function assistLabel(v){
+  const t = String(v || '');
+  if (t === '병원 접수 동행' || t === '접수 + 수납 동행') return '동승 + 접수·수납';
+  if (t === '접수 동행') return '동승 동행';
+  return t;
+}
+
 function tlabel(v){
   const m = String(v || '').match(/^(\d{1,2}):(\d{2})/);
   return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
@@ -237,7 +246,7 @@ function jobCard(j, mine){
     </div>
     <div class="route">
       <b>${j['출발'] || ''}</b> → <b>${j['도착'] || ''}</b><br>
-      ${j['어르신'] || ''}${j['동행범위'] ? ' · ' + j['동행범위'] : ''}
+      ${j['어르신'] || ''}${j['동행범위'] ? ' · ' + assistLabel(j['동행범위']) : ''}
     </div>
     ${j['메모'] ? `<div class="sub">메모 · ${j['메모']}</div>` : ''}
     <div class="money"><span>운임 ${won(fare)}</span><b>내 수입 ${won(net)}</b></div>
