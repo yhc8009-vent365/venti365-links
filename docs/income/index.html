@@ -144,6 +144,17 @@
 
 <div class="wrap">
 
+  <div class="card" id="installCard" style="display:none;border-color:rgba(138,104,47,.45);background:linear-gradient(180deg,#FFFDF7,#FBF6EA)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <img src="icon-192.png" alt="" width="46" height="46" style="border-radius:12px" />
+      <div style="flex:1;min-width:0">
+        <b style="font-size:16px">홈 화면에 앱으로 설치</b>
+        <div class="sub" id="installSub">한 번 누르면 앱처럼 열립니다</div>
+      </div>
+    </div>
+    <button class="btn btn-bronze" id="installBtn" style="margin-top:12px">설치하기</button>
+  </div>
+
   <div class="card">
     <div class="day-head">
       <div>
@@ -247,6 +258,14 @@
     <p id="mBody"></p>
     <button class="btn btn-primary" id="mOk">확인</button>
     <button class="btn btn-ghost" id="mCancel">취소</button>
+  </div>
+</div>
+
+<div class="modal" id="imodal">
+  <div class="sheet">
+    <h3>홈 화면에 추가하는 방법</h3>
+    <p id="iBody"></p>
+    <button class="btn btn-primary" id="iClose">알겠습니다</button>
   </div>
 </div>
 
@@ -838,6 +857,48 @@ document.getElementById("dReopen").onclick = ()=>{
   toast(d.no + "일차를 다시 열었습니다");
   window.scrollTo({top:0, behavior:"smooth"});
 };
+
+/* ---------- 홈 화면 설치 ---------- */
+let INSTALL_EVT = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+
+function showInstallCard(){
+  if(standalone) return;
+  const c = document.getElementById("installCard");
+  if(c) c.style.display = "";
+}
+
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  INSTALL_EVT = e;
+  showInstallCard();
+});
+
+window.addEventListener("appinstalled", ()=>{
+  const c = document.getElementById("installCard");
+  if(c) c.style.display = "none";
+  toast("설치 완료 — 홈 화면을 확인하세요");
+});
+
+document.getElementById("installBtn").onclick = async ()=>{
+  if(INSTALL_EVT){
+    INSTALL_EVT.prompt();
+    try{ await INSTALL_EVT.userChoice; }catch(e){}
+    INSTALL_EVT = null;
+    return;
+  }
+  document.getElementById("iBody").textContent = isIOS
+    ? "① 사파리 하단의 공유 버튼(□↑) 누르기\n② 목록을 내려 [홈 화면에 추가] 선택\n③ 이름 확인 후 [추가]"
+    : "① 크롬 오른쪽 위 ⋮ 메뉴 누르기\n② [홈 화면에 추가] 또는 [앱 설치] 선택\n③ [추가] 누르기";
+  document.getElementById("imodal").classList.add("on");
+};
+
+document.getElementById("iClose").onclick = ()=> document.getElementById("imodal").classList.remove("on");
+
+if(isIOS || !window.matchMedia("(display-mode: standalone)").matches){
+  setTimeout(showInstallCard, 600);
+}
 
 /* 시작 */
 CAT = (S.cats && S.cats[0]) || "기타";
