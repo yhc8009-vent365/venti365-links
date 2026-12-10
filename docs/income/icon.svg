@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#16202B"/>
+<rect x="96" y="96" width="320" height="320" rx="40" fill="none" stroke="#B08A45" stroke-width="10"/>
+<text x="256" y="300" font-family="Georgia,serif" font-size="168" font-weight="700" fill="#F3EADA" text-anchor="middle">₩</text>
+</svg>
