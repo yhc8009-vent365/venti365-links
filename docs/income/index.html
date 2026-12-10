@@ -708,14 +708,17 @@ document.getElementById("pOne").onclick = ()=>{
 document.getElementById("pDays").onclick = ()=>{
   if(!PARSED) return;
   const cat = ensureCat("택시투데이");
-  const cur = curDay();
-  let no = (cur.entries.length === 0 && !cur.closed)
-    ? cur.no - 1
-    : S.days.reduce((m,d)=>Math.max(m,d.no), 0);
-  let added = 0;
+
+  // 빈 진행중 일차가 있으면 첫 그룹이 그 일차를 그대로 사용
+  const empty = S.days.find(d => !d.closed && d.entries.length === 0);
+  let maxNo = S.days.reduce((m,d)=>Math.max(m,d.no), 0);
+  let added = 0, idx = 0;
+
   PARSED.groups.forEach(g=>{
-    no += 1;
-    const day = { no, entries: [], closed: true, closedAt: "" };
+    let day;
+    if(idx === 0 && empty){ day = empty; }
+    else { maxNo += 1; day = { no: maxNo, entries: [], closed: true, closedAt: "" }; S.days.push(day); }
+    day.closed = true;
     g.forEach(it=>{
       day.entries.push({
         id: Date.now()+"_"+Math.random().toString(36).slice(2,6)+"_"+added,
@@ -723,9 +726,14 @@ document.getElementById("pDays").onclick = ()=>{
       });
       added++;
     });
-    S.days.push(day);
+    idx++;
   });
-  S.current = no + 1;
+
+  // 혹시 남은 빈 일차 정리 (중복 번호 방지)
+  S.days = S.days.filter((d,i,arr)=> d.entries.length || d.closed ? true : arr.indexOf(d) === i);
+
+  const last = S.days.reduce((m,d)=>Math.max(m,d.no), 0);
+  S.current = last + 1;
   curDay();
   save(); renderAll();
   document.getElementById("pmodal").classList.remove("on");
