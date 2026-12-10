@@ -35,7 +35,9 @@
   /* 카드 */
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
         padding:18px;box-shadow:var(--sh);margin-bottom:14px}
-  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px;min-width:0}
+  .day-head > div{min-width:0}
+  .day-head .day-no{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .day-no{font-size:26px;font-weight:800;letter-spacing:-.02em}
   .day-sum{font-size:26px;font-weight:800;letter-spacing:-.02em}
   .sub{font-size:13.5px;color:var(--muted);font-weight:600}
@@ -119,7 +121,7 @@
   .toast.on{opacity:1;transform:translateX(-50%) translateY(-6px)}
   input[type=file]{display:none}
   .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
-  .paste{width:100%;min-height:132px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;
+  .paste{width:100%;max-width:100%;min-height:132px;overflow-wrap:anywhere;word-break:break-word;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;
     font-family:inherit;font-size:14.5px;line-height:1.5;background:#FDFCF8;color:var(--ink);resize:vertical}
   .paste:focus{outline:none;border-color:var(--bronze);background:#fff}
   .prow{display:flex;gap:8px;margin-top:10px}
@@ -152,7 +154,7 @@
     </div>
 
     <div class="amt-row">
-      <input id="amount" type="text" inputmode="numeric" placeholder="0" autocomplete="off" />
+      <input id="amount" type="text" inputmode="numeric" placeholder="금액 입력" autocomplete="off" />
       <div class="unit">원</div>
     </div>
 
@@ -182,17 +184,19 @@
   </div>
 
   <div class="card">
-    <div class="day-head" style="margin-bottom:4px">
-      <div class="day-no" style="font-size:20px">결제내역 붙여넣기</div>
-    </div>
-    <div class="sub">카드사·택시 앱 내역을 그대로 붙여넣으면 금액만 뽑아 정리합니다.</div>
-    <textarea id="pasteBox" class="paste" placeholder="예)
-1. 20:16 | BC카드_카카오페이(일반) | 15,000원
+    <button id="pasteToggle" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;padding:0;font-family:inherit;cursor:pointer">
+      <span class="day-no" style="font-size:20px">결제내역 붙여넣기</span>
+      <span class="sub" id="pasteArrow">펼치기 ▾</span>
+    </button>
+    <div class="sub" style="margin-top:4px">카드사·택시 앱 내역을 그대로 붙여넣으면 금액만 뽑아 정리합니다.</div>
+    <div id="pasteBody" style="display:none">
+      <textarea id="pasteBox" class="paste" style="margin-top:12px" placeholder="1. 20:16 | BC카드_카카오페이(일반) | 15,000원
 2. 20:31 | 국민카드_카카오페이(일반) | 9,900원
 합계 24,900원"></textarea>
-    <div class="psum" id="pasteSum"></div>
-    <button class="btn btn-ghost" id="pasteBtn" style="margin-top:10px">내역 읽기</button>
-    <div class="hint">날짜가 여러 날이면 시각이 거꾸로 가는 지점에서 자동으로 나눕니다.</div>
+      <div class="psum" id="pasteSum"></div>
+      <button class="btn btn-ghost" id="pasteBtn" style="margin-top:10px">내역 읽기</button>
+      <div class="hint">여러 날이면 시각이 거꾸로 가는 지점에서 자동으로 나눕니다.</div>
+    </div>
   </div>
 
   <div class="card">
@@ -243,6 +247,30 @@
     <p id="mBody"></p>
     <button class="btn btn-primary" id="mOk">확인</button>
     <button class="btn btn-ghost" id="mCancel">취소</button>
+  </div>
+</div>
+
+<div class="modal" id="dmodal">
+  <div class="sheet">
+    <h3 id="dTitle">일차 내역</h3>
+    <p id="dBody"></p>
+    <div id="dList" style="max-height:46vh;overflow:auto;margin-bottom:8px"></div>
+    <button class="btn btn-ghost" id="dReopen" style="display:none">이 일차 다시 열기</button>
+    <button class="btn btn-ghost" id="dClose">닫기</button>
+  </div>
+</div>
+
+<div class="modal" id="emodal">
+  <div class="sheet">
+    <h3>기록 수정</h3>
+    <div class="amt-row" style="margin:10px 0 6px">
+      <input id="eAmount" type="text" inputmode="numeric" autocomplete="off" />
+      <div class="unit">원</div>
+    </div>
+    <input id="eMemo" class="memo" type="text" placeholder="메모" style="margin-top:8px" />
+    <button class="btn btn-primary" id="eSave">저장</button>
+    <button class="btn btn-ghost" id="eDel">삭제</button>
+    <button class="btn btn-ghost" id="eCancel">취소</button>
   </div>
 </div>
 
@@ -327,6 +355,7 @@ function renderCurrent(){
     d.entries.slice().reverse().forEach(e=>{
       const row = document.createElement("div");
       row.className = "row";
+      row.dataset.id = e.id;
       row.innerHTML = `
         <span class="cat">${e.cat||"기타"}</span>
         <div class="info">
@@ -337,7 +366,11 @@ function renderCurrent(){
       list.appendChild(row);
     });
     list.querySelectorAll("[data-del]").forEach(btn=>{
-      btn.onclick = ()=> confirmDel(btn.dataset.del);
+      btn.onclick = (e)=>{ e.stopPropagation(); confirmDel(btn.dataset.del); };
+    });
+    list.querySelectorAll(".row").forEach(row=>{
+      row.style.cursor = "pointer";
+      row.onclick = ()=> openEdit(d.no, row.dataset.id);
     });
   }
 }
@@ -359,7 +392,12 @@ function renderDays(){
         <span class="tag ${d.closed?'done':'open'}">${d.closed?'마감':'진행중'}</span>
         <span class="meta">${d.entries.length}건 ${d.closedAt? "· " + d.closedAt : ""}</span>
       </div>
-      <div class="v num">${won(dayTotal(d))}</div>`;
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="v num">${won(dayTotal(d))}</div>
+        <span style="color:#C9C2B4">›</span>
+      </div>`;
+    div.style.cursor = "pointer";
+    div.onclick = ()=> openDay(d.no);
     box.appendChild(div);
   });
 }
@@ -475,7 +513,9 @@ document.getElementById("settleBtn").onclick = ()=>{
     ()=>{
       d.closed = true;
       d.closedAt = todayKey();
-      S.current = d.no + 1;
+      S.current = S.days.some(x=>x.no === d.no + 1)
+        ? Math.max(...S.days.map(x=>x.no)) + 1
+        : d.no + 1;
       curDay();
       save(); renderAll(); toast(d.no + "일차 마감 완료");
       window.scrollTo({top:0, behavior:"smooth"});
@@ -611,6 +651,13 @@ function ensureCat(name){
 
 let PARSED = null;
 
+document.getElementById("pasteToggle").onclick = ()=>{
+  const b = document.getElementById("pasteBody");
+  const open = b.style.display !== "none";
+  b.style.display = open ? "none" : "block";
+  document.getElementById("pasteArrow").textContent = open ? "펼치기 ▾" : "접기 ▴";
+};
+
 document.getElementById("pasteBtn").onclick = ()=>{
   const text = document.getElementById("pasteBox").value;
   const res = parsePayments(text);
@@ -686,6 +733,101 @@ document.getElementById("pDays").onclick = ()=>{
   document.getElementById("pasteSum").className = "psum";
   toast(PARSED.groups.length + "일 · " + added + "건 추가");
   PARSED = null;
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+/* ---------- 일차 상세 · 수정 ---------- */
+let DETAIL_NO = null;
+let EDIT = null;
+
+function findDay(no){ return S.days.find(d=>d.no===no); }
+
+function openDay(no){
+  const d = findDay(no); if(!d) return;
+  DETAIL_NO = no;
+  document.getElementById("dTitle").textContent = no + "일차";
+  renderDetail();
+  document.getElementById("dReopen").style.display = d.closed ? "" : "none";
+  document.getElementById("dmodal").classList.add("on");
+}
+
+function renderDetail(){
+  const d = findDay(DETAIL_NO); if(!d) return;
+  const box = document.getElementById("dList");
+  box.innerHTML = "";
+  if(!d.entries.length){
+    box.innerHTML = '<div class="empty">기록이 없습니다.</div>';
+  }else{
+    d.entries.slice().reverse().forEach(e=>{
+      const row = document.createElement("div");
+      row.className = "row";
+      row.style.marginBottom = "8px";
+      row.innerHTML = `
+        <span class="cat">${e.cat||"기타"}</span>
+        <div class="info">
+          <b class="num">${won(e.amount)}</b>
+          <small>${e.memo || (e.time + " 기록")}</small>
+        </div>
+        <span style="color:#C9C2B4">›</span>`;
+      row.onclick = ()=> openEdit(d.no, e.id);
+      box.appendChild(row);
+    });
+  }
+  document.getElementById("dBody").textContent =
+    d.entries.length + "건 · " + won(dayTotal(d)) + (d.closed ? " · 마감" : " · 진행중");
+}
+
+function openEdit(no, id){
+  const d = findDay(no); if(!d) return;
+  const e = d.entries.find(x=>x.id===id); if(!e) return;
+  EDIT = { no, id };
+  const amt = document.getElementById("eAmount");
+  amt.value = e.amount.toLocaleString("ko-KR");
+  document.getElementById("eMemo").value = e.memo || "";
+  document.getElementById("emodal").classList.add("on");
+  setTimeout(()=> amt.focus(), 120);
+}
+
+document.getElementById("eAmount").addEventListener("input", e=>{
+  const v = digits(e.target.value);
+  e.target.value = v ? Number(v).toLocaleString("ko-KR") : "";
+});
+
+document.getElementById("eCancel").onclick = ()=> document.getElementById("emodal").classList.remove("on");
+
+document.getElementById("eSave").onclick = ()=>{
+  if(!EDIT) return;
+  const d = findDay(EDIT.no); if(!d) return;
+  const e = d.entries.find(x=>x.id===EDIT.id); if(!e) return;
+  const v = Number(digits(document.getElementById("eAmount").value));
+  if(!v){ toast("금액을 입력하세요"); return; }
+  e.amount = v;
+  e.memo = document.getElementById("eMemo").value.trim();
+  save(); renderAll();
+  if(document.getElementById("dmodal").classList.contains("on")) renderDetail();
+  document.getElementById("emodal").classList.remove("on");
+  toast("수정했습니다");
+};
+
+document.getElementById("eDel").onclick = ()=>{
+  if(!EDIT) return;
+  const d = findDay(EDIT.no); if(!d) return;
+  d.entries = d.entries.filter(x=>x.id!==EDIT.id);
+  save(); renderAll();
+  if(document.getElementById("dmodal").classList.contains("on")) renderDetail();
+  document.getElementById("emodal").classList.remove("on");
+  toast("삭제했습니다");
+};
+
+document.getElementById("dClose").onclick = ()=> document.getElementById("dmodal").classList.remove("on");
+
+document.getElementById("dReopen").onclick = ()=>{
+  const d = findDay(DETAIL_NO); if(!d) return;
+  d.closed = false; d.closedAt = null;
+  S.current = d.no;
+  save(); renderAll();
+  document.getElementById("dmodal").classList.remove("on");
+  toast(d.no + "일차를 다시 열었습니다");
   window.scrollTo({top:0, behavior:"smooth"});
 };
 
