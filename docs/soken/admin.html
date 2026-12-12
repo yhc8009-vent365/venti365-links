@@ -117,6 +117,20 @@ main{padding:14px 16px 0}
   background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;padding:12px 18px;border-radius:11px;
   font-size:14.5px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 주간 슬롯 보드 ─────────────────────────────────── */
+.board{display:grid;grid-template-columns:40px repeat(5,minmax(0,1fr));gap:6px;font-size:11px}
+.board .hd{font-weight:800;color:#6B7280;text-align:center;font-size:10.5px;padding:2px 0}
+.board .tm{display:flex;flex-direction:column;justify-content:center;color:#8A682F;font-weight:800;font-size:9.5px;line-height:1.25;text-align:right;padding-right:4px}
+.board .cell{min-width:0;min-height:62px;border:1px solid #E5E0D3;border-radius:8px;background:#FFFDF8;padding:5px 6px;display:flex;flex-direction:column;gap:3px}
+.board .cell.off{background:#F7F5EF;border-style:dashed;opacity:.55}
+.board .b{font-weight:800;font-size:10px;color:#14201C;letter-spacing:-.2px}
+.board .m{font-size:9.5px;color:#4B5563}
+.board .it{min-width:0;display:block;font-size:9.5px;line-height:1.25;overflow:hidden;margin-bottom:2px}
+.board .it em{display:block;font-style:normal;font-weight:800;color:#8A682F;font-variant-numeric:tabular-nums;font-size:9.5px}
+.board .it span:last-child{display:block;color:#14201C;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board .dot2{width:5px;height:5px;border-radius:50%;background:#C9A96A;display:inline-block;margin-right:4px}
+.board .dot2.ok{background:#2C6E63}
 </style>
 </head>
 <body>
@@ -142,6 +156,9 @@ main{padding:14px 16px 0}
   <button data-f="취소">취소</button>
   <button data-f="today">오늘만</button>
 </div>
+
+<div class="sec-head"><b>이번 주 슬롯</b><span id="slotCnt">—</span></div>
+<main><div class="board" id="slotBoard"></div></main>
 
 <main><div id="list"></div></main>
 
@@ -217,11 +234,62 @@ async function load(){
     ALL = d.bookings || []; DRV = d.drivers || []; INQ = d.inquiries || [];
     $('#dot').textContent = '연결됨 · ' + ALL.length + '건';
     $('#dot').className = 'dot on';
-    render(); renderDrivers(); renderInquiries();
+    render(); renderBoard(); renderDrivers(); renderInquiries();
   }catch(e){
     $('#dot').textContent = '연결 실패';
     $('#dot').className = 'dot';
   }
+}
+
+
+/* ── 이번 주 슬롯 보드 ───────────────────────────────── */
+const BANDS = [
+  {t:'오전', s:'09:00'}, {t:'오후', s:'13:00'}, {t:'저녁', s:'16:30'}
+];
+function bandOf(r){
+  const tb = String(r['타임'] || '').slice(0,5);
+  if (BANDS.some(b => b.s === tb)) return tb;
+  const h = Number(String(r['시간'] || '').match(/^(\d{1,2})/)?.[1] || 0);
+  if (!h) return '';
+  if (h < 12) return '09:00';
+  if (h < 16) return '13:00';
+  return '16:30';
+}
+function weekdays(){
+  const now = new Date(); const day = now.getDay();
+  const mon = new Date(now); mon.setDate(now.getDate() - ((day + 6) % 7));
+  return Array.from({length:5}, (_,i) => {
+    const d = new Date(mon); d.setDate(mon.getDate() + i); return d;
+  });
+}
+function renderBoard(){
+  const box = $('#slotBoard'); if (!box) return;
+  const days = weekdays();
+  const keys = days.map(d => dkey(d));
+  const today = dkey(new Date());
+  const rows = ALL.filter(r => r['상태'] !== '취소' && keys.includes(dkey(r['날짜'])));
+  $('#slotCnt').textContent = rows.length + '건';
+
+  let html = '<div></div>' + days.map(d => {
+    const k = dkey(d);
+    const lbl = ['일','월','화','수','목','금','토'][d.getDay()];
+    return `<div class="hd">${lbl} ${d.getMonth()+1}/${d.getDate()}</div>`;
+  }).join('');
+
+  BANDS.forEach(b => {
+    html += `<div class="tm">${b.t}<br>${b.s}</div>`;
+    days.forEach(d => {
+      const k = dkey(d);
+      const list = rows.filter(r => dkey(r['날짜']) === k && bandOf(r) === b.s);
+      const items = list.slice(0,2).map(r => {
+        const done = r['상태'] === '배차' || r['상태'] === '완료';
+        return `<div class="it"><em>${String(r['시간']||'').slice(0,5)}<span class="dot2 ${done?'ok':''}" style="margin-left:3px;vertical-align:middle"></span></em><span>${r['어르신']||''}</span></div>`;
+      }).join('');
+      const more = list.length > 2 ? `<div class="m">+${list.length-2}건</div>` : '';
+      html += `<div class="cell ${k === today ? '' : ''}">${items || '<div class="m">—</div>'}${more}</div>`;
+    });
+  });
+  box.innerHTML = html;
 }
 
 /* ── 예약 목록 ─────────────────────────────────────────── */
