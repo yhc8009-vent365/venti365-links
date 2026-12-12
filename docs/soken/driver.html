@@ -115,6 +115,8 @@ main{padding:14px 16px 0}
 .nav span{font-size:12px;font-weight:700}
 .view{display:none}
 .view.on{display:block}
+.slot{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;color:#8A682F;background:#FBF4E3;border:1px solid #E7D6B4;border-radius:999px;padding:2px 8px}
+.note{margin-top:12px;padding:12px 14px;border-left:3px solid #D8C79E;background:#FBF8F0;border-radius:8px;font-size:12.5px;color:#4B5563;line-height:1.6}
 </style>
 </head>
 <body>
@@ -241,6 +243,7 @@ function jobCard(j, mine){
       <div>
         <div class="time num">${tlabel(j['시간']) || '시간 미정'}</div>
         <div class="date">${dlabel(j['날짜'])}${j['구간'] ? ' · ' + j['구간'] : ''}</div>
+        ${j['타임'] ? `<div class="slot">슬롯 ${String(j['타임']).slice(0,5)}–${String(j['종료']||'').slice(0,5) || ''}</div>` : ''}
       </div>
       <span class="badge ${mine ? 'mine' : ''}">${mine ? '내 배차' : '접수'}</span>
     </div>
@@ -284,13 +287,15 @@ function renderEarn(){
     by[k].n++; by[k].sum += net;
   });
   const keys = Object.keys(by).sort().reverse();
-  $('#v-earn').innerHTML = keys.length
+  const note = `<div class="note">당일 취소·미탑승 시 운행비의 50%·100%를 보상받습니다. 정산은 운행 익일 확인 문자로 안내됩니다.</div>`;
+  const list = keys.length
     ? `<div class="card">${keys.map(k => `
         <div class="erow">
           <div><b>${dlabel(k)}</b><span>${by[k].n}건</span></div>
           <em>${won(by[k].sum)}</em>
         </div>`).join('')}</div>`
     : '';
+  $('#v-earn').innerHTML = list + note;
 }
 
 function renderAll(){ renderOpen(); renderMine(); renderEarn(); }
