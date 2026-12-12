@@ -186,6 +186,15 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .badge.warn{background:#FDF1DA;color:#8A5A08;border-color:#E7CE9B}
 
 /* ── note / alert ───────────────────────────────────────── */
+#timeBands{display:grid;grid-template-columns:1fr;gap:8px}
+#timeBands .chip{width:100%;justify-content:flex-start;border-radius:12px;padding:0 18px}
+.rulecard{margin-top:14px;padding:15px 16px;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(180deg,#FFFDF8,#FBF8F0)}
+.rulecard b{display:block;font-size:14px;color:var(--ink);margin-bottom:9px;letter-spacing:-.2px}
+.rulecard ul{list-style:none;display:grid;gap:7px}
+.rulecard li{font-size:13px;color:var(--ink-2);line-height:1.55;padding-left:11px;position:relative}
+.rulecard li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:#C9A96A}
+.rulecard li b{display:inline;font-size:13px;margin:0;color:var(--ink)}
 .note{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.65}
 .note::before{content:"";width:3px;border-radius:2px;flex:0 0 3px;align-self:stretch;
   background:linear-gradient(180deg,#D8C79E,#EFE7D6)}
@@ -358,16 +367,28 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
         </select>
       </div>
 
+      <div class="field" data-field="time">
+        <label>이용 타임</label>
+        <div class="chips" id="timeBands">
+          <button type="button" class="chip on" data-band="09:00">오전 09:00–12:00</button>
+          <button type="button" class="chip" data-band="13:00">오후 13:00–16:00</button>
+          <button type="button" class="chip" data-band="16:30">저녁 16:30–19:30</button>
+        </div>
+        <div class="err">이용 타임을 선택해 주세요.</div>
+      </div>
+
       <div class="row2">
         <div class="field" data-field="date">
           <label for="date">날짜</label>
           <input type="date" id="date">
           <div class="err">날짜를 선택해 주세요.</div>
         </div>
-        <div class="field" data-field="time">
-          <label for="time">출발 시간</label>
-          <input type="time" id="time">
-          <div class="err">시간을 선택해 주세요.</div>
+        <div class="field" data-field="pickup">
+          <label for="pickup">픽업 시각</label>
+          <select id="pickup">
+            <option value="0">타임 시작 (정시)</option>
+            <option value="30">30분 후</option>
+          </select>
         </div>
       </div>
 
@@ -468,6 +489,18 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
         <div class="srow"><span>결제 상태</span><span class="badge" id="payBadge">입금 전</span></div>
       </div>
       <div class="note" id="payHint">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다.</div>
+
+      <div class="rulecard">
+        <b>변경 · 취소 규정</b>
+        <ul>
+          <li><b>48시간 전</b> — 차감 없이 변경 (월 1회)</li>
+          <li><b>24~48시간</b> — 1회 무료, 이후 1슬롯 차감</li>
+          <li><b>당일 취소 · 미탑승</b> — 운행비 50% · 100%를 기사에게 지급</li>
+          <li><b>어르신 건강 사유</b> — 월 1회 이월 (증빙 없음)</li>
+          <li>통보는 앱 또는 문자로만. 구두·전화 통보는 효력이 없습니다.</li>
+        </ul>
+      </div>
+      <div class="note">운행비는 기관이 기사에게 직접 지급하며, 소켄은 이를 수납하지 않습니다.</div>
 
       <div style="height:16px"></div>
       <button class="btn bronze" id="payBtn">예약금 입금</button>
@@ -623,6 +656,8 @@ const state = {
   tab: 'book',
   area: '서울 시내',   // 기본값: 서울 시내
   hours: 3,
+  timeBand: '09:00',
+  pickup: 0,
   trip: '편도',        // 기본값: 편도
   assist: '승하차만',  // 기본값: 승하차만
   elderId: null,
@@ -658,6 +693,17 @@ const API = {
 /* =========================================================================
    2. 요금 계산 — 화면·모달·요약바가 모두 이 함수만 사용 (불일치 방지)
    ========================================================================= */
+function timeLabel(band = state.timeBand, offset = state.pickup){
+  const [h, m] = band.split(':').map(Number);
+  const d = new Date(2000, 0, 1, h, m + offset);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function bandEnd(band = state.timeBand){
+  const [h, m] = band.split(':').map(Number);
+  const d = new Date(2000, 0, 1, h + 3, m);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
 function calc(){
   const fare = RATES[state.area][state.hours] || 0;
   let fee = Math.round(fare * 0.05);
@@ -676,7 +722,7 @@ const rules = {
   from:  v => !!v.trim(),
   to:    v => !!v.trim(),
   date:  v => !!v,
-  time:  v => !!v,
+  time:  () => !!state.timeBand,
   gName: v => v.trim().length >= 2,
   gPhone: v => { const n = digits(v); return n.length >= 9 && n.length <= 11; },
   returnTime: () => {
@@ -690,7 +736,7 @@ function checkField(name){
   const el = $(`[data-field="${name}"]`);
   if (!el) return true;
   const input = el.querySelector('input,select,textarea');
-  const ok = rules[name] ? rules[name](input.value) : true;
+  const ok = rules[name] ? rules[name](input ? input.value : '') : true;
   el.classList.toggle('invalid', !ok);
   return ok;
 }
@@ -887,7 +933,9 @@ async function submitBooking(){
     to: $('#to').value.trim(),
     /* 시트가 날짜/시간을 숫자로 해석하지 않도록 앞에 ' 를 붙여 텍스트로 저장 */
     date: "'" + $('#date').value,
-    time: "'" + $('#time').value,
+    time: "'" + timeLabel(),
+    timeBand: state.timeBand,
+    timeEnd: bandEnd(),
     hours: state.hours,
     fare, fee,
     assist: state.assist,
@@ -924,6 +972,9 @@ function resetForm(){
   /* 동행 범위·이동 방식 기본값 복원 */
   state.assist = '승하차만';
   $$('#assistChips .chip').forEach((c, i) => c.classList.toggle('on', i === 0));
+  state.timeBand = '09:00'; state.pickup = 0;
+  $$('#timeBands .chip').forEach((c, i) => c.classList.toggle('on', i === 0));
+  if ($('#pickup')) $('#pickup').value = '0';
   state.trip = '편도';
   $$('#segTrip button').forEach((b, i) => b.classList.toggle('on', i === 0));
   syncReturn();
@@ -992,6 +1043,15 @@ function bind(){
     $$('#segTrip button').forEach(x => x.classList.toggle('on', x === b));
     syncReturn();
   });
+
+  // 이용 타임 (3개 고정 · 픽업 시각과 분리)
+  $$('#timeBands .chip').forEach(c => c.onclick = () => {
+    state.timeBand = c.dataset.band;
+    $$('#timeBands .chip').forEach(x => x.classList.toggle('on', x === c));
+    $('#timeBands').closest('.field').classList.remove('invalid');
+    renderSummary();
+  });
+  $('#pickup').onchange = e => { state.pickup = Number(e.target.value); };
 
   // 동행 범위 (단일 선택 칩)
   $$('#assistChips .chip').forEach(c => c.onclick = () => {
