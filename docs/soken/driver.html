@@ -231,6 +231,19 @@ function usedOn(date){
     ['배차', '완료'].includes(j['상태'])).length;
 }
 
+function slotLabel(j){
+  const tb = String(j['타임'] || '').match(/^(\d{1,2}):(\d{2})/);
+  if (tb) {
+    const h = Number(tb[1]);
+    return String(h).padStart(2,'0') + ':00–' + String(h + 3).padStart(2,'0') + ':00';
+  }
+  const h = Number(String(j['시간'] || '').match(/^(\d{1,2})/)?.[1] || 0);
+  if (!h) return '시간 미정';
+  if (h < 12) return '09:00–12:00';
+  if (h < 16) return '13:00–16:00';
+  return '16:30–19:30';
+}
+
 function jobCard(j, mine){
   const fare = Number(j['운임'] || 0);
   const fee  = Number(j['예약금'] || 0);
@@ -243,7 +256,7 @@ function jobCard(j, mine){
       <div>
         <div class="time num">${tlabel(j['시간']) || '시간 미정'}</div>
         <div class="date">${dlabel(j['날짜'])}${j['구간'] ? ' · ' + j['구간'] : ''}</div>
-        ${j['타임'] ? `<div class="slot">슬롯 ${String(j['타임']).slice(0,5)}–${String(j['종료']||'').slice(0,5) || ''}</div>` : ''}
+        <div class="slot">슬롯 ${slotLabel(j)}</div>
       </div>
       <span class="badge ${mine ? 'mine' : ''}">${mine ? '내 배차' : '접수'}</span>
     </div>
