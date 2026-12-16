@@ -917,9 +917,21 @@ function renderOrg(){
 /* =========================================================================
    7. 예약 제출 — 검증 → 로컬 저장 → 서버 2단 저장 → 상태 '입금대기'
    ========================================================================= */
+let _submitting = false;
 async function submitBooking(){
+  if (_submitting) return;
   if (!validateAll()) return;
   if (state.deposit !== 'requested'){ toast('예약금을 먼저 입금해 주세요'); return; }
+  /* 중복 접수 방지 — 60초 안에 같은 내용이면 새로 보내지 않는다 */
+  const _sig = [$('#gName').value.trim(), $('#gPhone').value.trim(), $('#date').value, timeLabel(), $('#from').value.trim(), $('#to').value.trim(), state.hours].join('|');
+  let _last = null; try { _last = JSON.parse(localStorage.getItem('vc_last_submit') || 'null'); } catch(e){}
+  if (_last && _last.sig === _sig && Date.now() - _last.at < 60000){ toast('이미 접수된 예약입니다'); return; }
+  _submitting = true;
+  const _b1 = $('#submitBtn'), _b2 = $('#stGo');
+  const _t1 = _b1 ? _b1.textContent : '', _t2 = _b2 ? _b2.textContent : '';
+  if (_b1){ _b1.disabled = true; _b1.textContent = '접수 중…'; _b1.style.opacity = '.55'; }
+  if (_b2){ _b2.disabled = true; _b2.style.opacity = '.55'; }
+  try {
 
   const elder = elders.find(e => e.id === state.elderId);
   const { fare, fee } = calc();
@@ -953,9 +965,15 @@ async function submitBooking(){
   const created = await API.createBooking(payload);   // 1) 예약 생성
   if (created && created.id) await setDepositPending(created.id);   // 2) 입금대기로 전환
 
+  if (created && created.id) localStorage.setItem('vc_last_submit', JSON.stringify({ sig: _sig, at: Date.now() }));
   toast('예약이 접수되었습니다 · 입금 확인 후 확정됩니다');
   resetForm();
   go('list');
+  } finally {
+    _submitting = false;
+    if (_b1){ _b1.disabled = false; _b1.textContent = _t1; _b1.style.opacity = ''; }
+    if (_b2){ _b2.disabled = false; _b2.textContent = _t2; _b2.style.opacity = ''; }
+  }
 }
 
 /* 시트 반영 지연/순간 오류에 대비해 3회까지 재시도 */
