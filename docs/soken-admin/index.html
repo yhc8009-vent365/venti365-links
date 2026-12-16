@@ -113,7 +113,9 @@ main{padding:14px 16px 0}
   border:1px solid #E8C4C1;background:#FDF7F7;color:var(--cancel)}
 
 /* modal */
-.installRow{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 16px 20px}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.instLine{font-size:12.5px;font-weight:800;color:var(--ink-2);padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
+.installRow{display:none}
 .installRow span{font-size:13px;color:var(--muted)}
 .instLink{font-size:13px;font-weight:800;color:#8A6420;border-bottom:1px solid rgba(184,138,61,.35);padding:4px 0}
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(15,30,54,.5)}
@@ -162,7 +164,10 @@ main{padding:14px 16px 0}
 
 <header class="hd">
   <div class="brand">소<em>켄</em><small>관리자 · 배차</small></div>
-  <div class="dot" id="dot">확인 중…</div>
+  <div class="hdr-r">
+    <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
+    <div class="dot" id="dot">확인 중…</div>
+  </div>
 </header>
 
 <div class="stats">
@@ -193,10 +198,6 @@ main{padding:14px 16px 0}
 <div class="sec-head"><b>문의</b><span id="inqCnt">0건</span></div>
 <main><div id="inquiries"></div></main>
 
-<div class="installRow">
-  <span>홈 화면에 추가하면 앱처럼 열립니다</span>
-  <button id="installBtn" class="instLink">앱 설치</button>
-</div>
 
 <div class="modal" id="pickModal">
   <div class="sheet">
