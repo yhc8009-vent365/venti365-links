@@ -165,7 +165,8 @@ main{padding:14px 16px 0}
 <header class="hd">
   <div class="brand">소<em>켄</em><small>관리자 · 배차</small></div>
   <div class="hdr-r">
-    <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
+    <button id="txtBtn" class="instLine" title="글씨 크기">가</button>
+      <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
     <div class="dot" id="dot">확인 중…</div>
   </div>
 </header>
@@ -519,6 +520,17 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
   hm.addEventListener('click', e => { if (e.target === hm || e.target.dataset.close) hm.classList.remove('on'); });
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('txtBtn'); if(!btn) return;
+  var LV=[1,1.12,1.24];
+  var lv=Number(localStorage.getItem('soken_zoom')||0);
+  if(!(lv>=0&&lv<LV.length)) lv=0;
+  function apply(){ document.documentElement.style.zoom=LV[lv]; btn.textContent = lv===0?'가':(lv===1?'가+':'가++'); }
+  apply();
+  btn.onclick=function(){ lv=(lv+1)%LV.length; localStorage.setItem('soken_zoom',lv); apply(); };
+})();
 </script>
 </body>
 </html>
