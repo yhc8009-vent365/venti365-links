@@ -63,8 +63,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .brand em{font-style:normal;color:var(--bronze)}
 .brand small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.24em;
   color:var(--muted);margin-top:6px;font-weight:600}
-.hd .link{font-size:16px;color:var(--bronze-ink);font-weight:700;padding:7px 2px;
-  border-bottom:1px solid rgba(184,138,61,.35)}
+.hd .link{font-size:16px;color:var(--ink);font-weight:700;padding:7px 2px;
+  border-bottom:1px solid rgba(15,30,54,.18)}
 .hd .acts{display:flex;align-items:center;gap:12px}
 .instBtn{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:800;letter-spacing:.02em;
   color:#F8F5EC;background:var(--navy,#0F1E36);padding:8px 13px;border-radius:999px;
@@ -74,11 +74,11 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   background:#FBF7EE;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:12px}
 .installRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}
 .installRow span{font-size:13px;color:var(--muted)}
-.instLink{font-size:13px;font-weight:800;color:var(--bronze-ink);border-bottom:1px solid rgba(184,138,61,.35);padding:4px 0}
-.certCard .certIc{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--bronze);
+.instLink{font-size:13px;font-weight:800;color:var(--ink-2);border-bottom:1px solid rgba(15,30,54,.2);padding:4px 0}
+.certCard .certIc{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--navy);
   color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
 .certCard b{display:block;font-size:15px;color:var(--navy);line-height:1.45}
-.certCard span{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--bronze-ink)}
+.certCard span{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
 
 /* ── hero ───────────────────────────────────────────────── */
 .hero{position:relative;margin:0;padding:30px 22px 28px;color:#F8F5EC;overflow:hidden;
@@ -96,18 +96,17 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .hero .rule{position:relative;width:44px;height:1px;background:linear-gradient(90deg,#CBA85F,rgba(203,168,95,0));margin:0 0 12px}
 
 /* ── section card ───────────────────────────────────────── */
-.sec{position:relative;margin:16px 16px 0;background:var(--card);border:1px solid var(--line);
+.sec{position:relative;margin:18px 16px 0;background:var(--card);border:1px solid var(--line);
   border-radius:var(--r-card);box-shadow:var(--sh-1), var(--sh-2), var(--sh-inset)}
-.sec-head{display:flex;align-items:center;gap:11px;padding:18px 18px 0}
+.sec-head{display:flex;align-items:center;gap:11px;padding:20px 18px 0}
 .sec-head .n{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-family:var(--serif);font-size:14px;font-weight:700;color:var(--bronze-ink);
-  background:linear-gradient(180deg,#FFFDF8,#F7F0E0);border:1px solid #E7D6B2;
-  box-shadow:inset 0 1px 0 #fff}
+  font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ink-2);
+  background:#F4F2EC;border:1px solid #E3DED2}
 .sec-head h2{font-family:var(--serif);font-size:23px;font-weight:700;margin:0;letter-spacing:-.01em}
-.sec-head .req{margin-left:auto;font-size:12px;font-weight:800;color:var(--bronze-ink);
-  background:linear-gradient(180deg,#FBF5E7,#F5EBD6);border:1px solid #E8D9BC;padding:4px 9px;border-radius:999px}
+.sec-head .req{margin-left:auto;font-size:12px;font-weight:800;color:var(--muted);
+  background:#F4F2EC;border:1px solid #E3DED2;padding:4px 9px;border-radius:999px}
 .sec-sub{padding:6px 18px 0;font-size:15px;color:var(--muted);line-height:1.55}
-.sec-body{padding:16px 18px 20px}
+.sec-body{padding:18px 18px 22px}
 
 /* ── fields ─────────────────────────────────────────────── */
 .field{margin-bottom:18px}
@@ -151,13 +150,13 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   border-radius:999px;font-size:17px;font-weight:700;color:var(--ink-2);
   box-shadow:0 1px 1px rgba(22,32,43,.03);transition:.16s}
 .chip:active{transform:scale(.985)}
-.chip.on{background:linear-gradient(180deg,#FBF4E3,#F4EAD3);border-color:#CBA85F;color:#5E4718;
+.chip.on{background:#EEF2F8;border-color:var(--navy);color:var(--navy);
   box-shadow:0 2px 8px -4px rgba(138,104,47,.5), inset 0 1px 0 #fff}
-.chip .tick{display:none;width:18px;height:18px;border-radius:50%;background:var(--bronze);color:#fff;
+.chip .tick{display:none;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;
   font-size:12px;font-weight:900;align-items:center;justify-content:center;line-height:1}
 .chip.on .tick{display:inline-flex}
 .chip.on::after{content:"✓";display:inline-flex;align-items:center;justify-content:center;
-  width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#C9A05A,#B88A3D);
+  width:18px;height:18px;border-radius:50%;background:var(--navy);
   color:#fff;font-size:12px;font-weight:900;line-height:1}
 
 /* ── elder chips ────────────────────────────────────────── */
@@ -182,9 +181,9 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .elder-picked[hidden]{display:none}
 .elder-picked span{font-size:14px;color:#8A7346}
 .elder-picked b{font-family:var(--serif);font-size:18px;color:#4A3818}
-.elder-picked button{margin-left:auto;font-size:15px;font-weight:800;color:#8A6420;
-  border-bottom:1px solid rgba(138,100,32,.4);padding-bottom:1px}
-.el.add{display:flex;align-items:center;justify-content:center;min-width:88px;color:var(--bronze-ink);
+.elder-picked button{margin-left:auto;font-size:15px;font-weight:800;color:var(--ink-2);
+  border-bottom:1px solid rgba(15,30,54,.25);padding-bottom:1px}
+.el.add{display:flex;align-items:center;justify-content:center;min-width:88px;color:var(--ink-2);
   font-weight:800;font-size:16px;border-style:dashed;background:transparent;box-shadow:none}
 
 /* ── summary panel ──────────────────────────────────────── */
@@ -246,7 +245,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   border:1px dashed #DDD6C4;border-radius:12px}
 .empty .ico{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;
   background:linear-gradient(180deg,#FBF5E7,#F3EAD7);border:1px solid #E7D9BC;
-  display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--bronze-ink);font-size:20px}
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--muted);font-size:20px}
 .empty b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:6px}
 .empty p{margin:0 0 16px;font-size:16px;color:var(--muted);line-height:1.65}
 .empty .btn{max-width:230px;margin:0 auto}
@@ -293,7 +292,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .sheet p{margin:0 0 16px;font-size:16px;color:var(--muted);line-height:1.65}
 .bank{background:linear-gradient(180deg,#FBF9F3,#F6F2E8);border:1px solid #E7E0CE;border-radius:12px;
   padding:16px;text-align:center;box-shadow:inset 0 1px 2px rgba(255,255,255,.9)}
-.bank .b{font-size:16px;color:var(--bronze-ink);font-weight:800}
+.bank .b{font-size:16px;color:var(--ink-2);font-weight:800}
 .bank .n{font-family:var(--serif);font-size:28px;letter-spacing:.03em;margin:8px 0 4px;word-break:break-all}
 .bank .o{font-size:16px;color:var(--muted)}
 .amount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 16px}
@@ -371,7 +370,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
       <div class="field" data-field="from">
         <label for="from">출발지</label>
-        <input id="from" placeholder="예: 서울 송파구 잠실동 자택" autocomplete="off">
+        <input id="from" placeholder="예: 잠실동 자택" autocomplete="off">
         <div class="err">출발지를 입력해 주세요.</div>
       </div>
 
@@ -445,7 +444,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
         </div>
       </div>
 
-      <h3 style="font-size:14px;letter-spacing:.14em;color:var(--bronze);margin:22px 0 10px">이용 시간</h3>
+      <h3 style="font-size:14px;letter-spacing:.14em;color:var(--muted);margin:22px 0 10px">이용 시간</h3>
       <div class="seg hours" id="segHours"></div>
       <div class="note" id="rateNote">—</div>
     </div>
