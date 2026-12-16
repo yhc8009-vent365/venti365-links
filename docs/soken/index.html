@@ -676,7 +676,7 @@ let bookings = store.get('vc_bookings', []);
    ========================================================================= */
 const API = {
   base: store.get('soken_api', '') ||
-        'https://script.google.com/macros/s/AKfycbyRQZzRSQnuHCLPIFC_fZSqQUMRkpprYVapcC8TntY7YSaUT4A1YxF3YGA3MDvhwFg8/exec',
+        'https://soken-api.soken365.workers.dev',
   async post(action, payload){
     if (!this.base) return null;
     try{
