@@ -72,6 +72,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 .certCard{display:flex;gap:12px;align-items:center;margin:16px 18px 0;padding:14px 16px;
   background:#FBF7EE;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:12px}
+.hd .acts{display:flex;align-items:center;gap:10px}
+.hd .instLine{font-size:13px;font-weight:800;color:var(--ink-2);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
 .installRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}
 .installRow span{font-size:13px;color:var(--muted)}
 .instLink{font-size:13px;font-weight:800;color:var(--ink-2);border-bottom:1px solid rgba(15,30,54,.2);padding:4px 0}
@@ -317,7 +319,10 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 <!-- 상단: 브랜드 + 전역 문의 (탭 전환과 역할 분리) -->
 <header class="hd">
   <div class="brand">SO<em>KEN</em><small>시니어 프라이빗 케어</small></div>
-  <button class="link" data-open="inqModal">문의</button>
+  <div class="acts">
+    <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
+    <button class="link" data-open="inqModal">문의</button>
+  </div>
 </header>
 
 <!-- ══════════════ 예약 ══════════════ -->
@@ -531,10 +536,6 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     </div>
   </div>
 
-  <div class="installRow" id="installRow">
-    <span>홈 화면에 추가하면 앱처럼 열립니다</span>
-    <button id="installBtn" class="instLink">앱 설치</button>
-  </div>
   <div style="height:20px"></div>
 </section>
 
