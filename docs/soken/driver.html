@@ -421,5 +421,6 @@ renderAll();
 load();
 setInterval(load, 60000);
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
 </body>
 </html>
