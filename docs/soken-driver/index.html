@@ -449,7 +449,8 @@ if (DRV) $('#who').innerHTML = `<b>${DRV.name}</b>기사님`;
 
 renderAll();
 load();
-setInterval(load, 60000);
+setInterval(() => { if (!document.hidden) load(); }, 180000);
+if (document.addEventListener) document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 <script>
 let deferred=null;
