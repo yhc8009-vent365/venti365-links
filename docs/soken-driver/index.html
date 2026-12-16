@@ -337,7 +337,7 @@ function renderEarn(){
     by[k].n++; by[k].sum += net;
   });
   const keys = Object.keys(by).sort().reverse();
-  const note = '';
+  const note = `<div class="note">당일 취소·미탑승 시 예약금은 환불되지 않습니다.</div>`;
   const list = keys.length
     ? `<div class="card">${keys.map(k => `
         <div class="erow">
