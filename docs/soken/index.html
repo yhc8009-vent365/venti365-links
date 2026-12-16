@@ -106,9 +106,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .hero::before{content:"";position:absolute;inset:12px;border:1px solid rgba(201,167,94,.22);pointer-events:none}
 .hero::after{content:"";position:absolute;inset:16px;border:1px solid rgba(201,167,94,.10);pointer-events:none}
 .hero .k{position:relative;font-size:12px;letter-spacing:.32em;color:#CBA85F;font-weight:800}
-.hero h1{position:relative;font-family:var(--serif);font-size:32px;line-height:1.4;letter-spacing:-.015em;
-  margin:12px 0 10px;font-weight:800;color:#FFFFFF;
-  text-shadow:0 0 1px rgba(255,255,255,.35), 0 1px 2px rgba(0,0,0,.35)}
+.hero h1{position:relative;font-family:var(--serif);font-size:32px;line-height:1.4;letter-spacing:-.01em;
+  margin:12px 0 10px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .hero p{position:relative;margin:0;font-size:16px;color:#B6B0A2;line-height:1.65}
 .hero .rule{position:relative;width:44px;height:1px;background:linear-gradient(90deg,#CBA85F,rgba(203,168,95,0));margin:0 0 12px}
 
@@ -119,14 +118,14 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .sec-head .n{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ink-2);
   background:#F4F2EC;border:1px solid #E3DED2}
-.sec-head h2{font-family:var(--serif);font-size:23px;font-weight:700;margin:0;letter-spacing:-.01em}
+.sec-head h2{font-family:var(--serif);font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em;white-space:nowrap}
 .sec-head .req{margin-left:auto;font-size:12px;font-weight:800;color:var(--muted);
   background:#F4F2EC;border:1px solid #E3DED2;padding:4px 9px;border-radius:999px}
 .sec-sub{padding:6px 18px 0;font-size:15px;color:var(--muted);line-height:1.55}
-.sec-body{padding:18px 18px 22px}
+.sec-body{padding:16px 16px 18px}
 
 /* ── fields ─────────────────────────────────────────────── */
-.field{margin-bottom:18px}
+.field{margin-bottom:15px}
 .field:last-child{margin-bottom:0}
 .field>label{display:block;font-size:14px;font-weight:800;color:var(--ink-2);margin-bottom:7px;letter-spacing:.01em}
 .field input,.field select,.field textarea{
@@ -326,6 +325,26 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 /* ── views ──────────────────────────────────────────────── */
 .view{display:none}
 .view.on{display:block}
+
+.sec-head .fold{margin-left:auto;font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap;
+  border:1px solid var(--line);border-radius:999px;padding:4px 7px;background:#fff}
+.sec.folded .sec-sub,.sec.folded .sec-body{display:none}
+.sec.folded .sec-head{padding-bottom:20px}
+.doneOverlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+  background:rgba(15,30,54,.35);backdrop-filter:blur(2px)}
+.doneOverlay.on{display:flex}
+.doneCard{background:#fff;border-radius:20px;padding:26px 32px;text-align:center;
+  box-shadow:0 20px 50px rgba(15,30,54,.25);animation:pop .28s ease-out}
+.doneCard svg{width:64px;height:64px}
+.doneCard circle{fill:none;stroke:#1E6040;stroke-width:3;stroke-dasharray:160;stroke-dashoffset:160;
+  animation:draw .45s ease-out forwards}
+.doneCard path{fill:none;stroke:#1E6040;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:44;stroke-dashoffset:44;animation:draw .35s .32s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.doneCard b{display:block;margin-top:8px;font-size:18px;color:var(--navy)}
+.doneCard span{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.doneCard,.doneCard circle,.doneCard path{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -478,8 +497,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   </div>
 
   <!-- 02 동행 · 케어 옵션 --------------------------------------------- -->
-  <div class="sec" id="s2">
-    <div class="sec-head"><span class="n">02</span><h2>승하차 · 이동 지원</h2></div>
+  <div class="sec folded" id="s2">
+    <div class="sec-head"><span class="n">02</span><h2>승하차 · 이동 지원</h2><button class="fold" type="button" data-fold="s2">펼치기 ▾</button></div>
     <div class="sec-sub">이동과 승하차를 돕습니다. 병원 동행은 별도 문의입니다.</div>
     <div class="sec-body">
 
@@ -542,7 +561,6 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
         <ul>
           <li><b>48시간 전</b> — 차감 없이 변경 (월 1회)</li>
           <li><b>24~48시간</b> — 1회 무료, 이후 1슬롯 차감</li>
-          <li><b>당일 취소 · 미탑승</b> — 운행비 50% · 100%를 기사에게 지급</li>
           <li><b>어르신 건강 사유</b> — 월 1회 이월 (증빙 없음)</li>
           <li>통보는 앱 또는 문자로만. 구두·전화 통보는 효력이 없습니다.</li>
         </ul>
@@ -673,6 +691,13 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   </div>
 </div>
 
+<div class="doneOverlay" id="doneOverlay" aria-live="polite">
+  <div class="doneCard">
+    <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22"/><path d="M15 27l7 7 15-16"/></svg>
+    <b>접수되었습니다</b>
+    <span>입금 확인 후 확정됩니다</span>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1008,8 +1033,9 @@ async function submitBooking(){
   if (created && created.id) await setDepositPending(created.id);   // 2) 입금대기로 전환
 
   if (created && created.id) localStorage.setItem('vc_last_submit', JSON.stringify({ sig: _sig, at: Date.now() }));
-  toast('예약이 접수되었습니다 · 입금 확인 후 확정됩니다');
   resetForm();
+  await showDone();
+  toast('예약이 접수되었습니다 · 입금 확인 후 확정됩니다');
   go('list');
   } finally {
     _submitting = false;
@@ -1287,6 +1313,24 @@ function setupPWA(){
   apply();
   btn.onclick = () => { lv = (lv + 1) % LV.length; localStorage.setItem('vc_textzoom', lv); apply(); };
 })();
+
+/* 02 섹션 접기/펼치기 */
+(function foldInit(){
+  document.querySelectorAll('[data-fold]').forEach(b => {
+    const sec = document.getElementById(b.dataset.fold);
+    const sync = () => { b.textContent = sec.classList.contains('folded') ? '펼치기 ▾' : '접기 ▴'; };
+    sync();
+    b.onclick = () => { sec.classList.toggle('folded'); sync(); };
+  });
+})();
+/* 접수 완료 애니메이션 */
+function showDone(){
+  return new Promise(res => {
+    const o = document.getElementById('doneOverlay'); if (!o) return res();
+    o.classList.add('on');
+    setTimeout(() => { o.classList.remove('on'); res(); }, 1400);
+  });
+}
 </script>
 </body>
 </html>
