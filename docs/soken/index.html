@@ -1103,13 +1103,19 @@ async function submitBooking(){
   bookings.unshift({ id: tmpId, ...payload, status: '입금확인중', at: new Date().toISOString() });
   store.set('vc_bookings', bookings);
 
-  const created = await API.createBooking(payload);   // 1) 예약 생성
-  if (created && created.id){
-    const me = bookings.find(x => x.id === tmpId);
-    if (me) me.id = created.id;                       // 서버 ID로 교체(배차 현황 조회용)
+  let created = await API.createBooking(payload);   // 1) 예약 생성
+  if (!created || !created.id) created = await API.createBooking(payload);   // 실패 시 1회 재시도
+  if (!created || !created.id){
+    // 서버에 저장되지 않았으면 '접수됨'처럼 보이지 않게 되돌린다
+    bookings = bookings.filter(x => x.id !== tmpId);
     store.set('vc_bookings', bookings);
-    await setDepositPending(created.id);              // 2) 입금대기로 전환
+    toast('접수에 실패했습니다. 연결을 확인하고 다시 시도해 주세요');
+    return;
   }
+  const me = bookings.find(x => x.id === tmpId);
+  if (me) me.id = created.id;                       // 서버 ID로 교체(배차 현황 조회용)
+  store.set('vc_bookings', bookings);
+  await setDepositPending(created.id);              // 2) 입금대기로 전환
 
   if (created && created.id) localStorage.setItem('vc_last_submit', JSON.stringify({ sig: _sig, at: Date.now() }));
   resetForm();
