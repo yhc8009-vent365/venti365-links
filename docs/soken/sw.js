@@ -1,4 +1,4 @@
-const CACHE = 'soken-v7';
+const CACHE = 'soken-v8';
 const SHELL = ['./manifest.json', './privacy.html', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
