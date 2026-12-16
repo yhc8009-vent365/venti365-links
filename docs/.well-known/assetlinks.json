@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.soken.app",
+      "sha256_cert_fingerprints": [
+        "A2:74:07:17:9D:07:E1:8F:2F:95:FE:A2:CF:1D:2C:B8:B0:FC:AF:65:F2:97:64:2F:FF:17:39:9A:3A:56:AB:BF"
+      ]
+    }
+  }
+]
