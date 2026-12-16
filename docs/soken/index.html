@@ -69,6 +69,13 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   color:#F8F5EC;background:var(--navy,#0F1E36);padding:8px 13px;border-radius:999px;
   box-shadow:0 4px 12px rgba(15,30,54,.18)}
 
+.certCard{display:flex;gap:12px;align-items:center;margin:16px 18px 0;padding:14px 16px;
+  background:#FBF7EE;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:12px}
+.certCard .certIc{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--bronze);
+  color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+.certCard b{display:block;font-size:15px;color:var(--navy);line-height:1.45}
+.certCard span{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:var(--bronze-ink)}
+
 /* ── hero ───────────────────────────────────────────────── */
 .hero{position:relative;margin:0;padding:30px 22px 28px;color:#F8F5EC;overflow:hidden;
   background:
@@ -323,6 +330,14 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     <p>병원 진료와 외출 이동을 예약합니다. 서울 시내와 지방 모두 가능합니다.</p>
   </div>
 
+  <div class="certCard">
+    <div class="certIc">✓</div>
+    <div>
+      <b>병원동행매니저 1급 자격증 소지 기사님이 여러분을 모십니다</b>
+      <span>병원 동행은 별도 문의</span>
+    </div>
+  </div>
+
   <!-- 01 기본 이동 정보 ------------------------------------------------ -->
   <div class="sec">
     <div class="sec-head"><span class="n">01</span><h2>기본 이동 정보</h2><span class="req">필수</span></div>
@@ -438,7 +453,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   <!-- 02 동행 · 케어 옵션 --------------------------------------------- -->
   <div class="sec">
     <div class="sec-head"><span class="n">02</span><h2>승하차 · 이동 지원</h2></div>
-    <div class="sec-sub">병원 안 동행과 접수·수납은 보호자가 함께합니다.</div>
+    <div class="sec-sub">이동과 승하차를 돕습니다. 병원 동행은 별도 문의입니다.</div>
     <div class="sec-body">
 
       <div class="field">
@@ -448,8 +463,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
           <button class="chip" data-assist="승하차 도움">승하차 도움</button>
         </div>
         <p class="note" style="margin-top:10px">
-          병원 안 동행과 접수·수납은 보호자가 함께합니다.
-          보호자가 함께 탑승하시면 동승석과 대기 시간은 예약에 포함됩니다.
+          병원 동행은 [문의]로 별도 문의해 주세요.
+          접수·수납은 보호자가 함께하시면 됩니다.
         </p>
       </div>
 
