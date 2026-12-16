@@ -107,6 +107,9 @@ main{padding:14px 16px 0}
 .drv .ok{background:linear-gradient(180deg,#C79A4E,var(--gold));color:#fff;border:0;
   min-height:44px;padding:0 16px;border-radius:9px;font-weight:800;font-size:14.5px}
 .drv .done{font-size:13.5px;color:var(--ok);font-weight:800}
+.drv .acts2{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.drv .del{min-height:44px;padding:0 12px;border-radius:9px;font-weight:800;font-size:13.5px;
+  border:1px solid #E8C4C1;background:#FDF7F7;color:var(--cancel)}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(15,30,54,.5)}
@@ -403,24 +406,37 @@ function renderDrivers(){
 
   $('#drivers').innerHTML = DRV.map((d, i) => {
     const st = d['상태'] || '승인대기';
+    const did = (d['id'] !== undefined ? d['id'] : i);
     return `<div class="drv">
       <div>
         <div class="n">${d['이름'] || '-'}</div>
         <div class="m">${d['차량'] || '차량 미등록'}${d['차량번호'] ? ' · ' + d['차량번호'] : ''}<br>${d['연락처'] || ''}</div>
       </div>
-      ${st === '승인대기'
-        ? `<button class="ok" data-approve="${i}">승인</button>`
-        : `<div class="done">${st}</div>`}
+      <div class="acts2">
+        ${st === '승인대기'
+          ? `<button class="ok" data-approve="${did}">승인</button>`
+          : `<div class="done">${st}</div>`}
+        <button class="del" data-deldrv="${did}">삭제</button>
+      </div>
     </div>`;
   }).join('');
 
+  const drvBy = (key) => DRV.find(x => String(x['id']) === String(key)) || DRV[Number(key)] || {};
   $$('[data-approve]').forEach(b => b.onclick = async () => {
-    const d = DRV[Number(b.dataset.approve)];
+    const d = drvBy(b.dataset.approve);
     if (!confirm((d['이름'] || '') + ' 기사를 승인할까요?')) return;
     b.disabled = true; b.textContent = '승인 중…';
-    const res = await post('approveDriver', { name: d['이름'], phone: d['연락처'], status: '승인' });
+    const res = await post('approveDriver', { id: d['id'], name: d['이름'], phone: d['연락처'], status: '승인' });
     if (res && res.ok){ toast('승인되었습니다'); load(); }
-    else { toast((res && res.error) || '서버 코드를 먼저 업데이트하세요'); b.disabled = false; b.textContent = '승인'; }
+    else { toast((res && res.error) || '승인에 실패했습니다'); b.disabled = false; b.textContent = '승인'; }
+  });
+  $$('[data-deldrv]').forEach(b => b.onclick = async () => {
+    const d = drvBy(b.dataset.deldrv);
+    if (!confirm((d['이름'] || '') + ' 기사를 삭제할까요?\n삭제하면 기사앱에서 배차를 받을 수 없습니다.')) return;
+    b.disabled = true; b.textContent = '…';
+    const res = await post('deleteDriver', { id: d['id'] });
+    if (res && res.ok){ toast('삭제했습니다'); load(); }
+    else { toast((res && res.error) || '삭제에 실패했습니다'); b.disabled = false; b.textContent = '삭제'; }
   });
 }
 
