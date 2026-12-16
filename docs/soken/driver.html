@@ -299,13 +299,24 @@ function renderOpen(){
   if (!DRV){ box.innerHTML = registerCard(); bindRegister(); return; }
 
   const open = JOBS.filter(j => (j['상태'] || '접수') === '접수' && !(j['기사'] || ''));
-  box.innerHTML = open.map(j => jobCard(j, false)).join('');   // 없으면 빈 화면
+  if (!open.length){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:34px 18px">
+      <div style="font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink)">지금 배차 가능한 건이 없습니다</div>
+      <div style="margin-top:8px;color:var(--muted);font-size:13.5px;line-height:1.6">새 예약이 들어오면 이곳에 바로 나타납니다.<br>화면은 1분마다 자동으로 새로고침됩니다.</div>
+    </div>`;
+    return;
+  }
+  box.innerHTML = open.map(j => jobCard(j, false)).join('');
   $$('[data-take]', box).forEach(b => b.onclick = () => take(b.dataset.take, b));
 }
 
 function renderMine(){
   const mine = JOBS.filter(j => DRV && j['기사'] === DRV.name && j['상태'] === '배차');
-  $('#v-mine').innerHTML = mine.map(j => jobCard(j, true)).join('');
+  $('#v-mine').innerHTML = mine.length ? mine.map(j => jobCard(j, true)).join('')
+    : `<div class="card" style="text-align:center;padding:34px 18px">
+        <div style="font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink)">배차된 건이 없습니다</div>
+        <div style="margin-top:8px;color:var(--muted);font-size:13.5px;line-height:1.6">배차 목록에서 원하는 건을 선택하면<br>이곳에 표시됩니다.</div>
+      </div>`;
   $$('[data-done]').forEach(b => b.onclick = () => complete(b.dataset.done, b));
 }
 
@@ -446,7 +457,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 (function(){
   const ib = document.getElementById('installBtn'); if (!ib) return;
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (standalone) ib.style.display = 'none';
+  if (standalone){ ib.textContent = '설치됨'; ib.disabled = true; ib.style.opacity = '.55'; }
   ib.onclick = () => {
     if (deferred){ deferred.prompt(); deferred = null; return; }
     document.getElementById('helpBody').innerHTML = '아이폰: Safari 하단 [공유] → [홈 화면에 추가]<br>안드로이드: Chrome 메뉴(⋮) → [홈 화면에 추가] 또는 [앱 설치]';
