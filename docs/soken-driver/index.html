@@ -104,7 +104,9 @@ main{padding:14px 16px 0}
 .instBtn{display:inline-flex;align-items:center;font-size:14px;font-weight:800;letter-spacing:.02em;
   color:#F8F5EC;background:var(--navy);padding:7px 11px;border-radius:999px;white-space:nowrap}
 .hdr-r{display:flex;align-items:center;gap:9px}
-.installRow{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px 6px}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.instLine{font-size:12.5px;font-weight:800;color:var(--ink-2);padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
+.installRow{display:none}
 .installRow span{font-size:13px;color:var(--muted)}
 .instLink{font-size:13px;font-weight:800;color:#8A6420;border-bottom:1px solid rgba(184,138,61,.35);padding:4px 0}
 .modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(10,16,26,.45)}
@@ -138,7 +140,10 @@ main{padding:14px 16px 0}
 
   <header class="hd">
     <div class="brand">소<em>켄</em><small>기사 전용</small></div>
-    <div class="who" id="who"><b>미등록</b>기사 등록 후 배차를 받을 수 있습니다</div>
+    <div class="hdr-r">
+      <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
+      <div class="who" id="who"><b>미등록</b>기사 등록 후 배차를 받을 수 있습니다</div>
+    </div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -152,10 +157,6 @@ main{padding:14px 16px 0}
     <section class="view" id="v-mine"></section>
     <section class="view" id="v-earn"></section>
   </main>
-  <div class="installRow">
-    <span>홈 화면에 추가하면 앱처럼 열립니다</span>
-    <button id="installBtn" class="instLink">앱 설치</button>
-  </div>
 </div>
 
 <nav class="nav">
