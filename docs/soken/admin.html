@@ -94,6 +94,7 @@ main{padding:14px 16px 0}
 .acts button.pri{background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;border:0}
 .acts button.tel{background:#F2F8F4;border-color:#CFE2D6;color:var(--ok)}
 .acts button.gold{background:linear-gradient(180deg,#C79A4E,var(--gold));color:#fff;border:0}
+.acts button.del{color:var(--cancel);border-color:#E8C4C1;background:#FDF7F7;margin-left:auto}
 
 /* sections */
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 16px 8px}
@@ -256,7 +257,7 @@ async function load(){
   try{
     const d = await (await fetch(API + '?action=list&t=' + Date.now())).json();
     if (!d.ok) throw new Error();
-    ALL = d.bookings || []; DRV = d.drivers || []; INQ = d.inquiries || [];
+    ALL = (d.bookings || []).filter(b => (b['상태'] || '') !== '삭제'); DRV = d.drivers || []; INQ = d.inquiries || [];
     $('#dot').textContent = '연결됨 · ' + ALL.length + '건';
     $('#dot').className = 'dot on';
     render(); renderBoard(); renderDrivers(); renderInquiries();
@@ -357,6 +358,7 @@ function render(){
         ${st === '접수' ? `<button class="pri" data-pick="${r['id']}">기사 배차</button>` : ''}
         ${['입금대기','접수','배차'].includes(st) ? `<button data-st="완료" data-id="${r['id']}">완료</button>` : ''}
         ${['입금대기','접수','배차'].includes(st) ? `<button data-st="취소" data-id="${r['id']}">취소</button>` : ''}
+        <button class="del" data-del="${r['id']}">삭제</button>
       </div>
     </div>`;
   }).join('');
@@ -372,6 +374,15 @@ function render(){
 
   // 기사 배차 모달
   $$('[data-pick]').forEach(b => b.onclick = () => openPick(b.dataset.pick));
+
+  // 삭제 (목록에서 감춤)
+  $$('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('이 내역을 삭제할까요?\n삭제하면 목록에서 사라집니다.')) return;
+    b.disabled = true; b.textContent = '…';
+    const res = await post('updateStatus', { id: b.dataset.del, status: '삭제' });
+    if (res && res.ok){ toast('삭제했습니다'); load(); }
+    else { toast('삭제에 실패했습니다'); b.disabled = false; b.textContent = '삭제'; }
+  });
 
   // 완료/취소
   $$('[data-st]').forEach(b => b.onclick = async () => {
