@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+body{word-break:keep-all;overflow-wrap:break-word}
 /* =========================================================================
    SOKEN · single-file app — "quiet luxury" edition
    layer model:  paper → card → inset panel
@@ -43,7 +44,7 @@
   --sh-inset:inset 0 1px 0 rgba(255,255,255,.9);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;color:var(--ink);font-family:var(--sans);font-size:18.5px;line-height:1.62;
+html,body{margin:0;color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.62;
   -webkit-font-smoothing:antialiased;
   background:
     radial-gradient(120% 60% at 50% -10%, #FFFDF7 0%, rgba(255,253,247,0) 60%),
@@ -52,7 +53,7 @@ html,body{margin:0;color:var(--ink);font-family:var(--sans);font-size:18.5px;lin
 button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font-family:inherit;color:var(--ink)}
 .num,.money,.time{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-.app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(168px + var(--sab))}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(148px + var(--sab))}
 
 /* ── header ─────────────────────────────────────────────── */
 .hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
@@ -71,6 +72,9 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 .certCard{display:flex;gap:12px;align-items:center;margin:16px 18px 0;padding:14px 16px;
   background:#FBF7EE;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:12px}
+.installRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}
+.installRow span{font-size:13px;color:var(--muted)}
+.instLink{font-size:13px;font-weight:800;color:var(--bronze-ink);border-bottom:1px solid rgba(184,138,61,.35);padding:4px 0}
 .certCard .certIc{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--bronze);
   color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
 .certCard b{display:block;font-size:15px;color:var(--navy);line-height:1.45}
@@ -85,10 +89,10 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 /* 얇은 이중 프레임 — 인쇄 초대장 느낌 */
 .hero::before{content:"";position:absolute;inset:12px;border:1px solid rgba(201,167,94,.22);pointer-events:none}
 .hero::after{content:"";position:absolute;inset:16px;border:1px solid rgba(201,167,94,.10);pointer-events:none}
-.hero .k{position:relative;font-size:11.5px;letter-spacing:.32em;color:#CBA85F;font-weight:800}
+.hero .k{position:relative;font-size:12px;letter-spacing:.32em;color:#CBA85F;font-weight:800}
 .hero h1{position:relative;font-family:var(--serif);font-size:32px;line-height:1.4;letter-spacing:-.01em;
   margin:12px 0 10px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.hero p{position:relative;margin:0;font-size:16.5px;color:#B6B0A2;line-height:1.65}
+.hero p{position:relative;margin:0;font-size:16px;color:#B6B0A2;line-height:1.65}
 .hero .rule{position:relative;width:44px;height:1px;background:linear-gradient(90deg,#CBA85F,rgba(203,168,95,0));margin:0 0 12px}
 
 /* ── section card ───────────────────────────────────────── */
@@ -96,11 +100,11 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   border-radius:var(--r-card);box-shadow:var(--sh-1), var(--sh-2), var(--sh-inset)}
 .sec-head{display:flex;align-items:center;gap:11px;padding:18px 18px 0}
 .sec-head .n{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-family:var(--serif);font-size:14.5px;font-weight:700;color:var(--bronze-ink);
+  font-family:var(--serif);font-size:14px;font-weight:700;color:var(--bronze-ink);
   background:linear-gradient(180deg,#FFFDF8,#F7F0E0);border:1px solid #E7D6B2;
   box-shadow:inset 0 1px 0 #fff}
 .sec-head h2{font-family:var(--serif);font-size:23px;font-weight:700;margin:0;letter-spacing:-.01em}
-.sec-head .req{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--bronze-ink);
+.sec-head .req{margin-left:auto;font-size:12px;font-weight:800;color:var(--bronze-ink);
   background:linear-gradient(180deg,#FBF5E7,#F5EBD6);border:1px solid #E8D9BC;padding:4px 9px;border-radius:999px}
 .sec-sub{padding:6px 18px 0;font-size:15px;color:var(--muted);line-height:1.55}
 .sec-body{padding:16px 18px 20px}
@@ -108,7 +112,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 /* ── fields ─────────────────────────────────────────────── */
 .field{margin-bottom:18px}
 .field:last-child{margin-bottom:0}
-.field>label{display:block;font-size:14.5px;font-weight:800;color:var(--ink-2);margin-bottom:7px;letter-spacing:.01em}
+.field>label{display:block;font-size:14px;font-weight:800;color:var(--ink-2);margin-bottom:7px;letter-spacing:.01em}
 .field input,.field select,.field textarea{
   width:100%;min-height:52px;padding:13px 14px;font-size:20px;color:var(--ink);
   background:#FCFBF7;border:1px solid var(--line);border-radius:var(--r-ctl);
@@ -121,7 +125,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .field input:focus,.field select:focus,.field textarea:focus{
   border-color:var(--navy);background:#fff;
   box-shadow:0 0 0 3px rgba(22,32,43,.08), inset 0 1px 2px rgba(22,32,43,.02)}
-.field input::placeholder,.field textarea::placeholder{color:var(--faint)}
+.field input::placeholder,.field textarea::placeholder{color:#7C8694;opacity:1}
 /* 초기 숨김: .invalid 가 붙을 때만 오류 문구 노출 */
 .field .err{display:none;margin-top:6px;font-size:15px;color:var(--danger);font-weight:700}
 .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#D9A3A0;background:#FFF9F8}
@@ -131,14 +135,14 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 /* ── segmented ──────────────────────────────────────────── */
 .seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#EFECE3;
-  padding:5px;border-radius:13px;margin-bottom:16px;
+  padding:5px;border-radius:12px;margin-bottom:16px;
   box-shadow:inset 0 1px 3px rgba(22,32,43,.07), inset 0 -1px 0 rgba(255,255,255,.7)}
-.seg button{min-height:48px;border-radius:9px;font-size:17.5px;font-weight:800;color:#6E7783;
+.seg button{min-height:48px;border-radius:8px;font-size:18px;font-weight:800;color:#6E7783;
   display:flex;align-items:center;justify-content:center;gap:6px;transition:.16s}
 .seg button.on{background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#fff;
   box-shadow:0 2px 6px rgba(22,32,43,.28), inset 0 1px 0 rgba(255,255,255,.12);transform:translateY(-1px)}
 .seg.hours{grid-template-columns:repeat(3,1fr)}
-.seg.hours button{font-size:17.5px}
+.seg.hours button{font-size:18px}
 
 /* ── chips ──────────────────────────────────────────────── */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -174,21 +178,21 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .elder-banner .eb-t span{display:block;margin-top:4px;font-size:15px;color:#7A6236;line-height:1.6}
 .elder-banner .eb-go{min-height:48px;font-size:17px}
 .elder-picked{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 14px;
-  background:linear-gradient(180deg,#FBF7EC,#F6EFDF);border:1px solid #E7DCC2;border-radius:10px}
+  background:linear-gradient(180deg,#FBF7EC,#F6EFDF);border:1px solid #E7DCC2;border-radius:12px}
 .elder-picked[hidden]{display:none}
 .elder-picked span{font-size:14px;color:#8A7346}
-.elder-picked b{font-family:var(--serif);font-size:18.5px;color:#4A3818}
+.elder-picked b{font-family:var(--serif);font-size:18px;color:#4A3818}
 .elder-picked button{margin-left:auto;font-size:15px;font-weight:800;color:#8A6420;
   border-bottom:1px solid rgba(138,100,32,.4);padding-bottom:1px}
 .el.add{display:flex;align-items:center;justify-content:center;min-width:88px;color:var(--bronze-ink);
-  font-weight:800;font-size:15.5px;border-style:dashed;background:transparent;box-shadow:none}
+  font-weight:800;font-size:16px;border-style:dashed;background:transparent;box-shadow:none}
 
 /* ── summary panel ──────────────────────────────────────── */
 .summary{background:linear-gradient(180deg,#FBF9F3,#F6F2E8);
-  border:1px solid #E7E0CE;border-radius:13px;padding:4px 14px;
+  border:1px solid #E7E0CE;border-radius:12px;padding:4px 14px;
   box-shadow:inset 0 1px 2px rgba(255,255,255,.9), inset 0 -2px 6px rgba(22,32,43,.03)}
 .srow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;
-  border-bottom:1px solid rgba(230,224,206,.9);font-size:16.5px;color:var(--muted)}
+  border-bottom:1px solid rgba(230,224,206,.9);font-size:16px;color:var(--muted)}
 .srow:last-child{border-bottom:0}
 .srow b{font-family:var(--serif);font-size:22px;color:var(--ink);letter-spacing:-.01em}
 .badge{font-size:14px;font-weight:800;padding:5px 11px;border-radius:999px;
@@ -202,17 +206,17 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 #timeBands .chip{width:100%;justify-content:flex-start;border-radius:12px;padding:0 18px}
 .rulecard{margin-top:14px;padding:15px 16px;border:1px solid var(--line);border-radius:12px;
   background:linear-gradient(180deg,#FFFDF8,#FBF8F0)}
-.rulecard b{display:block;font-size:15.5px;color:var(--ink);margin-bottom:9px;letter-spacing:-.2px}
+.rulecard b{display:block;font-size:16px;color:var(--ink);margin-bottom:9px;letter-spacing:-.2px}
 .rulecard ul{list-style:none;display:grid;gap:7px}
-.rulecard li{font-size:14.5px;color:var(--ink-2);line-height:1.55;padding-left:11px;position:relative}
+.rulecard li{font-size:14px;color:var(--ink-2);line-height:1.55;padding-left:11px;position:relative}
 .rulecard li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:#C9A96A}
-.rulecard li b{display:inline;font-size:14.5px;margin:0;color:var(--ink)}
-.note{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:14.5px;color:var(--muted);line-height:1.65}
+.rulecard li b{display:inline;font-size:14px;margin:0;color:var(--ink)}
+.note{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--muted);line-height:1.65}
 .note::before{content:"";width:3px;border-radius:2px;flex:0 0 3px;align-self:stretch;
   background:linear-gradient(180deg,#D8C79E,#EFE7D6)}
 .alert{display:none;margin-top:14px;padding:14px 15px;border-radius:12px;
   background:linear-gradient(180deg,#FDF6E7,#FAEFD9);border:1px solid #E7CE9B;color:#6E4E0B;
-  font-size:15.5px;line-height:1.6;box-shadow:0 4px 14px -10px rgba(138,90,8,.5)}
+  font-size:16px;line-height:1.6;box-shadow:0 4px 14px -10px rgba(138,90,8,.5)}
 .alert.show{display:block}
 .alert b{display:block;margin-bottom:4px;font-size:16px}
 
@@ -230,29 +234,29 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .btn+.btn{margin-top:10px}
 
 /* ── list / empty ───────────────────────────────────────── */
-.item{margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;
+.item{margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;
   box-shadow:var(--sh-1)}
 .item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .item .t{font-family:var(--serif);font-size:21px}
-.item .m{font-size:15.5px;color:var(--muted);margin-top:5px;line-height:1.6}
+.item .m{font-size:16px;color:var(--muted);margin-top:5px;line-height:1.6}
 .item .line{margin-top:11px;padding-top:11px;border-top:1px dashed #E8E3D6;
   display:flex;gap:14px;font-size:16px;color:var(--muted)}
 .item .line b{color:var(--ink)}
 .empty{margin:0 0 10px;padding:36px 18px;text-align:center;background:var(--card);
-  border:1px dashed #DDD6C4;border-radius:13px}
+  border:1px dashed #DDD6C4;border-radius:12px}
 .empty .ico{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;
   background:linear-gradient(180deg,#FBF5E7,#F3EAD7);border:1px solid #E7D9BC;
   display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--bronze-ink);font-size:20px}
 .empty b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:6px}
-.empty p{margin:0 0 16px;font-size:15.5px;color:var(--muted);line-height:1.65}
+.empty p{margin:0 0 16px;font-size:16px;color:var(--muted);line-height:1.65}
 .empty .btn{max-width:230px;margin:0 auto}
 
 /* ── stats ──────────────────────────────────────────────── */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);
-  border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:var(--sh-1)}
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sh-1)}
 .stat{padding:16px 8px;text-align:center;border-right:1px solid var(--line-2)}
 .stat:last-child{border-right:0}
-.stat b{display:block;font-family:var(--serif);font-size:28.5px}
+.stat b{display:block;font-family:var(--serif);font-size:28px}
 .stat span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
 
 /* ── nav ────────────────────────────────────────────────── */
@@ -267,15 +271,15 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .nav span{font-size:13px;font-weight:700}
 
 /* ── sticky ─────────────────────────────────────────────── */
-.sticky{position:fixed;left:0;right:0;bottom:calc(62px + var(--sab));z-index:35;display:none;
-  align-items:center;gap:12px;padding:10px 18px;
+.sticky{position:fixed;left:0;right:0;bottom:calc(58px + var(--sab));z-index:35;display:none;
+  align-items:center;gap:10px;padding:8px 16px;
   background:rgba(255,255,255,.97);backdrop-filter:blur(14px);
   border-top:1px solid var(--line);box-shadow:0 -10px 26px -14px rgba(22,32,43,.35)}
 .sticky.show{display:flex}
-.sticky .i span{display:block;font-size:12.5px;color:var(--muted)}
-.sticky .i b{font-family:var(--serif);font-size:21px}
-.sticky .go{margin-left:auto;min-height:46px;padding:0 20px;border-radius:10px;
-  background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#fff;font-weight:800;font-size:16.5px;
+.sticky .i span{display:block;font-size:12px;color:var(--muted)}
+.sticky .i b{font-family:var(--serif);font-size:19px}
+.sticky .go{margin-left:auto;min-height:42px;padding:0 16px;border-radius:12px;
+  background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#fff;font-weight:800;font-size:16px;
   box-shadow:0 8px 18px -10px rgba(22,32,43,.7)}
 
 /* ── modal ──────────────────────────────────────────────── */
@@ -283,22 +287,22 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   backdrop-filter:blur(2px)}
 .modal.on{display:flex}
 .sheet{width:100%;max-width:520px;margin:0 auto;background:linear-gradient(180deg,#FFFFFF,#FDFCF8);
-  border-radius:18px 18px 0 0;padding:22px 20px calc(22px + var(--sab));
+  border-radius:16px 18px 0 0;padding:22px 20px calc(22px + var(--sab));
   border-top:1px solid #fff;box-shadow:0 -20px 50px -20px rgba(16,22,30,.5)}
 .sheet h3{font-family:var(--serif);font-size:24px;margin:0 0 6px}
-.sheet p{margin:0 0 16px;font-size:16.5px;color:var(--muted);line-height:1.65}
-.bank{background:linear-gradient(180deg,#FBF9F3,#F6F2E8);border:1px solid #E7E0CE;border-radius:13px;
+.sheet p{margin:0 0 16px;font-size:16px;color:var(--muted);line-height:1.65}
+.bank{background:linear-gradient(180deg,#FBF9F3,#F6F2E8);border:1px solid #E7E0CE;border-radius:12px;
   padding:16px;text-align:center;box-shadow:inset 0 1px 2px rgba(255,255,255,.9)}
-.bank .b{font-size:15.5px;color:var(--bronze-ink);font-weight:800}
-.bank .n{font-family:var(--serif);font-size:28.5px;letter-spacing:.03em;margin:8px 0 4px;word-break:break-all}
-.bank .o{font-size:16.5px;color:var(--muted)}
+.bank .b{font-size:16px;color:var(--bronze-ink);font-weight:800}
+.bank .n{font-family:var(--serif);font-size:28px;letter-spacing:.03em;margin:8px 0 4px;word-break:break-all}
+.bank .o{font-size:16px;color:var(--muted)}
 .amount{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px 0 16px}
-.amount span{font-size:15.5px;color:var(--muted)}
-.amount b{font-family:var(--serif);font-size:26.5px}
+.amount span{font-size:16px;color:var(--muted)}
+.amount b{font-family:var(--serif);font-size:26px}
 
 /* ── toast ──────────────────────────────────────────────── */
 .toast{position:fixed;left:50%;bottom:calc(236px + var(--sab));transform:translate(-50%,10px);
-  background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#fff;padding:12px 18px;border-radius:11px;
+  background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#fff;padding:12px 18px;border-radius:12px;
   font-size:16px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center;
   box-shadow:0 12px 30px -12px rgba(16,22,30,.7)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -314,10 +318,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 <!-- 상단: 브랜드 + 전역 문의 (탭 전환과 역할 분리) -->
 <header class="hd">
   <div class="brand">SO<em>KEN</em><small>시니어 프라이빗 케어</small></div>
-  <div class="acts">
-    <button class="instBtn" id="installBtn" title="홈 화면에 추가">앱 설치</button>
-    <button class="link" data-open="inqModal">문의</button>
-  </div>
+  <button class="link" data-open="inqModal">문의</button>
 </header>
 
 <!-- ══════════════ 예약 ══════════════ -->
@@ -531,6 +532,10 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     </div>
   </div>
 
+  <div class="installRow" id="installRow">
+    <span>홈 화면에 추가하면 앱처럼 열립니다</span>
+    <button id="installBtn" class="instLink">앱 설치</button>
+  </div>
   <div style="height:20px"></div>
 </section>
 
@@ -571,7 +576,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     <div class="sec" style="margin:12px 0 0">
       <div class="sec-body">
         <b style="font-family:var(--serif);font-size:20px">정기 이용 (기관)</b>
-        <p style="margin:8px 0 0;font-size:15.5px;color:var(--muted);line-height:1.7">
+        <p style="margin:8px 0 0;font-size:16px;color:var(--muted);line-height:1.7">
           월 8회 · 회당 120,000원 (3시간 기준) · 월 960,000원<br>
           정기 배차 등록, 월 단위 정산, 담당자 계정 여러 개 발급.
         </p>
@@ -580,7 +585,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     <div class="sec" style="margin:12px 0 0">
       <div class="sec-body">
         <b style="font-family:var(--serif);font-size:20px">기관 제휴</b>
-        <p style="margin:8px 0 14px;font-size:15.5px;color:var(--muted);line-height:1.7">
+        <p style="margin:8px 0 14px;font-size:16px;color:var(--muted);line-height:1.7">
           입소자 이동을 기관 단위로 위탁받습니다. 담당자가 예약을 올리고 이동 결과를 한 화면에서 확인합니다.
         </p>
         <button class="btn outline" data-open="inqModal">제휴 문의</button>
