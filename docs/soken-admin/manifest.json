@@ -1,0 +1,31 @@
+{
+  "name": "소켄 관리자",
+  "short_name": "소켄관리",
+  "description": "소켄 예약·배차·입금확인·기사승인 관리자",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/venti365-links/soken-admin/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F3EE",
+  "theme_color": "#0F1E36",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
