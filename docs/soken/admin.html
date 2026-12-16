@@ -137,13 +137,26 @@ main{padding:14px 16px 0}
 .board .it span:last-child{display:block;color:#14201C;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board .dot2{width:5px;height:5px;border-radius:50%;background:#C9A96A;display:inline-block;margin-right:4px}
 .board .dot2.ok{background:#2C6E63}
+
+.instBtn{display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;letter-spacing:.02em;
+  color:#F8F5EC;background:var(--navy);padding:7px 12px;border-radius:999px;white-space:nowrap}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(10,16,26,.45)}
+.modal.on{display:flex}
+.modal .sheet{width:100%;max-width:430px;background:#fff;border-radius:18px 18px 0 0;padding:22px 20px calc(20px + var(--sab))}
+.modal .sheet h3{margin:0 0 10px;font-size:17px;color:var(--ink)}
+.modal .sheet p{margin:0 0 16px;font-size:14px;color:#4B5563;line-height:1.7}
+.modal .sheet button{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:14.5px}
 </style>
 </head>
 <body>
 
 <header class="hd">
   <div class="brand">소<em>켄</em><small>관리자 · 배차</small></div>
-  <div class="dot" id="dot">확인 중…</div>
+  <div class="hdr-r">
+    <button class="instBtn" id="installBtn" title="홈 화면에 추가">앱 설치</button>
+    <div class="dot" id="dot">확인 중…</div>
+  </div>
 </header>
 
 <div class="stats">
@@ -183,6 +196,11 @@ main{padding:14px 16px 0}
   </div>
 </div>
 
+<div class="modal" id="helpModal"><div class="sheet">
+  <h3>홈 화면에 추가</h3>
+  <p id="helpBody"></p>
+  <button data-close="helpModal">닫기</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -449,6 +467,22 @@ $$('#filters button').forEach(b => b.onclick = () => {
 load();
 setInterval(load, 60000);
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+<script>
+let deferred=null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+(function(){
+  const ib = document.getElementById('installBtn'); if (!ib) return;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) ib.style.display = 'none';
+  ib.onclick = () => {
+    if (deferred){ deferred.prompt(); deferred = null; return; }
+    document.getElementById('helpBody').innerHTML = '아이폰: Safari 하단 [공유] → [홈 화면에 추가]<br>안드로이드: Chrome 메뉴(⋮) → [홈 화면에 추가] 또는 [앱 설치]';
+    document.getElementById('helpModal').classList.add('on');
+  };
+  const hm = document.getElementById('helpModal');
+  hm.addEventListener('click', e => { if (e.target === hm || e.target.dataset.close) hm.classList.remove('on'); });
+})();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
 </body>
 </html>
