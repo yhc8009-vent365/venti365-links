@@ -99,6 +99,15 @@ main{padding:14px 16px 0}
 .empty{display:none}
 
 /* toast */
+.instBtn{display:inline-flex;align-items:center;font-size:12px;font-weight:800;letter-spacing:.02em;
+  color:#F8F5EC;background:var(--navy);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.hdr-r{display:flex;align-items:center;gap:9px}
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(10,16,26,.45)}
+.modal.on{display:flex}
+.modal .sheet{width:100%;max-width:430px;background:#fff;border-radius:18px 18px 0 0;padding:22px 20px calc(20px + var(--sab))}
+.modal .sheet h3{margin:0 0 10px;font-size:17px;color:var(--ink)}
+.modal .sheet p{margin:0 0 16px;font-size:14px;color:#4B5563;line-height:1.7}
+.modal .sheet button{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:14.5px}
 .toast{position:fixed;left:50%;bottom:calc(104px + var(--sab));transform:translate(-50%,10px);
   background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;padding:12px 18px;border-radius:11px;
   font-size:14.5px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center;
@@ -124,7 +133,10 @@ main{padding:14px 16px 0}
 
   <header class="hd">
     <div class="brand">소<em>켄</em><small>기사 전용</small></div>
-    <div class="who" id="who"><b>미등록</b>기사 등록 후 배차를 받을 수 있습니다</div>
+    <div class="hdr-r">
+      <button class="instBtn" id="installBtn" title="홈 화면에 추가">앱 설치</button>
+      <div class="who" id="who"><b>미등록</b>기사 등록 후 배차를 받을 수 있습니다</div>
+    </div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -147,6 +159,12 @@ main{padding:14px 16px 0}
     <button data-tab="earn"><svg viewBox="0 0 24 24"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg><span>수익</span></button>
   </div>
 </nav>
+
+<div class="modal" id="helpModal"><div class="sheet">
+  <h3>홈 화면에 추가</h3>
+  <p id="helpBody"></p>
+  <button data-close="helpModal">닫기</button>
+</div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -421,6 +439,22 @@ renderAll();
 load();
 setInterval(load, 60000);
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+<script>
+let deferred=null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+(function(){
+  const ib = document.getElementById('installBtn'); if (!ib) return;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) ib.style.display = 'none';
+  ib.onclick = () => {
+    if (deferred){ deferred.prompt(); deferred = null; return; }
+    document.getElementById('helpBody').innerHTML = '아이폰: Safari 하단 [공유] → [홈 화면에 추가]<br>안드로이드: Chrome 메뉴(⋮) → [홈 화면에 추가] 또는 [앱 설치]';
+    document.getElementById('helpModal').classList.add('on');
+  };
+  const hm = document.getElementById('helpModal');
+  hm.addEventListener('click', e => { if (e.target === hm || e.target.dataset.close) hm.classList.remove('on'); });
+})();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
 </body>
 </html>
