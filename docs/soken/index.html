@@ -57,11 +57,11 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 /* ── header ─────────────────────────────────────────────── */
 .hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
-  padding:14px 20px 12px;background:rgba(246,244,238,.88);backdrop-filter:saturate(140%) blur(14px);
+  padding:14px 16px 12px;background:rgba(246,244,238,.88);backdrop-filter:saturate(140%) blur(14px);
   border-bottom:1px solid rgba(230,226,214,.9)}
 .brand{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.2em;line-height:1}
 .brand em{font-style:normal;color:var(--bronze)}
-.brand small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.24em;
+.brand small{display:block;white-space:nowrap;font-family:var(--sans);font-size:11px;letter-spacing:.14em;
   color:var(--muted);margin-top:6px;font-weight:600}
 .hd .link{font-size:16px;color:var(--ink);font-weight:700;padding:7px 2px;
   border-bottom:1px solid rgba(15,30,54,.18)}
@@ -72,8 +72,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 .certCard{display:flex;gap:12px;align-items:center;margin:16px 18px 0;padding:14px 16px;
   background:#FBF7EE;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:12px}
-.hd .acts{display:flex;align-items:center;gap:10px}
-.hd .instLine{font-size:13px;font-weight:800;color:var(--ink-2);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.hd .acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hd .instLine{font-size:13px;font-weight:800;color:var(--ink-2);padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
 .installRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}
 .installRow span{font-size:13px;color:var(--muted)}
 .instLink{font-size:13px;font-weight:800;color:var(--ink-2);border-bottom:1px solid rgba(15,30,54,.2);padding:4px 0}
@@ -81,6 +81,20 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
 .certCard b{display:block;font-size:15px;color:var(--navy);line-height:1.45}
 .certCard span{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
+
+
+/* ── steps ─────────────────────────────────────────────── */
+.steps{display:flex;gap:6px;margin:14px 16px 0;padding:6px;
+  background:rgba(246,244,238,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px}
+.steps button{flex:1;border-radius:999px;padding:9px 6px;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.steps button b{font-family:var(--serif);font-size:12px;margin-right:4px}
+.steps button.on{background:var(--navy);color:#F8F5EC}
+@media (prefers-reduced-motion: no-preference){
+  .view.on{animation:fadeUp .22s ease-out}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .chip{transition:background .18s,border-color .18s,color .18s,transform .12s}
+  .chip:active{transform:scale(.97)}
+}
 
 /* ── hero ───────────────────────────────────────────────── */
 .hero{position:relative;margin:0;padding:30px 22px 28px;color:#F8F5EC;overflow:hidden;
@@ -311,6 +325,33 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 /* ── views ──────────────────────────────────────────────── */
 .view{display:none}
 .view.on{display:block}
+/* ── 다크 모드 (기기 설정 자동) ─────────────────────────── */
+@media (prefers-color-scheme: dark){
+  :root{--paper:#0E131B;--paper-2:#121924;--card:#151D29;--ink:#E8EDF5;--ink-2:#BFC9D8;
+    --muted:#8E9BAE;--faint:#63707F;--line:#26303E;--line-2:#1B2431;--bronze-soft:#241D12;
+    --ok-bg:#122A1E;--wait-bg:#2A2214;
+    --sh-1:0 1px 2px rgba(0,0,0,.4);--sh-2:0 10px 28px rgba(0,0,0,.45);--sh-inset:inset 0 1px 0 rgba(255,255,255,.03)}
+  body{background:var(--paper)}
+  .hd{background:rgba(14,19,27,.9);border-bottom-color:var(--line)}
+  .sticky{background:rgba(21,29,41,.97);border-top-color:var(--line)}
+  .nav{background:rgba(15,21,30,.96);border-top-color:var(--line)}
+  .hd .instLine{background:transparent}
+  .certCard{background:#18202D}
+  .sec-head .n,.sec-head .req{background:#1C2534;border-color:#2C3849}
+  .field input,.field select,.field textarea{background:#111925;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{background:#16202E}
+  .chip{background:#121A26}
+  .chip.on{background:#1B2B40;border-color:#45618C;color:#D9E4F5}
+  .el.on{background:#182231}
+  .steps{background:rgba(20,27,38,.92)}
+  .seg{background:#1A2230;box-shadow:none}
+  .seg button{color:#93A0B4}
+  .elder-banner{background:linear-gradient(180deg,#20283A,#1A2130);border-color:#33415A;box-shadow:none}
+  .elder-banner b{color:var(--ink)}
+  .certCard b{color:var(--ink)}
+  .certCard span{color:var(--muted)}
+  .sticky .i b{color:var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -320,6 +361,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 <header class="hd">
   <div class="brand">SO<em>KEN</em><small>시니어 프라이빗 케어</small></div>
   <div class="acts">
+    <button id="txtBtn" class="instLine" title="글씨 크기">가</button>
     <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
     <button class="link" data-open="inqModal">문의</button>
   </div>
@@ -335,6 +377,12 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
     <p>병원 진료와 외출 이동을 예약합니다. 서울 시내와 지방 모두 가능합니다.</p>
   </div>
 
+  <div class="steps" id="steps">
+    <button class="on" data-go="s1"><b>01</b> 기본 정보</button>
+    <button data-go="s2"><b>02</b> 승하차</button>
+    <button data-go="s3"><b>03</b> 예약금</button>
+  </div>
+
   <div class="certCard">
     <div class="certIc">✓</div>
     <div>
@@ -344,7 +392,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   </div>
 
   <!-- 01 기본 이동 정보 ------------------------------------------------ -->
-  <div class="sec">
+  <div class="sec" id="s1">
     <div class="sec-head"><span class="n">01</span><h2>기본 이동 정보</h2><span class="req">필수</span></div>
     <div class="sec-sub">어디서 어디로, 언제 이동하는지 알려주세요.</div>
     <div class="sec-body">
@@ -456,7 +504,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   </div>
 
   <!-- 02 동행 · 케어 옵션 --------------------------------------------- -->
-  <div class="sec">
+  <div class="sec" id="s2">
     <div class="sec-head"><span class="n">02</span><h2>승하차 · 이동 지원</h2></div>
     <div class="sec-sub">이동과 승하차를 돕습니다. 병원 동행은 별도 문의입니다.</div>
     <div class="sec-body">
@@ -504,7 +552,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   </div>
 
   <!-- 03 요금 · 예약금 ------------------------------------------------ -->
-  <div class="sec">
+  <div class="sec" id="s3">
     <div class="sec-head"><span class="n">03</span><h2>예약금</h2></div>
     <div class="sec-sub">예약금과 결제 상태를 확인해 주세요.</div>
     <div class="sec-body">
@@ -1237,6 +1285,33 @@ function setupPWA(){
   setupPWA();
   /* 첫 진입에도 예약 탭 요약바가 보이도록 (초기 탭 = book) */
   $('#sticky').classList.toggle('show', calc().fare > 0);
+})();
+
+/* 단계 표시줄: 클릭 이동 + 스크롤에 따라 현재 단계 표시 */
+(function stepsInit(){
+  const bar = document.getElementById('steps'); if (!bar) return;
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const el = document.getElementById(b.dataset.go);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' });
+  });
+  const marks = ['s1','s2','s3'];
+  const upd = () => {
+    let cur = 's1';
+    for (const id of marks){ const el = document.getElementById(id); if (!el) continue; if (el.getBoundingClientRect().top < 160) cur = id; }
+    bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === cur));
+  };
+  window.addEventListener('scroll', upd, { passive: true });
+  upd();
+})();
+/* 글씨 크기: 3단계 (기본 → 크게 → 아주 크게) */
+(function txtInit(){
+  const btn = document.getElementById('txtBtn'); if (!btn) return;
+  const LV = [1, 1.12, 1.24];
+  let lv = Number(localStorage.getItem('vc_textzoom') || 0);
+  if (!(lv >= 0 && lv < LV.length)) lv = 0;
+  const apply = () => { document.documentElement.style.zoom = LV[lv]; btn.textContent = lv === 0 ? '가' : (lv === 1 ? '가+' : '가++'); };
+  apply();
+  btn.onclick = () => { lv = (lv + 1) % LV.length; localStorage.setItem('vc_textzoom', lv); apply(); };
 })();
 </script>
 </body>
