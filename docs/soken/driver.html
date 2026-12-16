@@ -234,7 +234,7 @@ async function load(){
   try{
     const d = await (await fetch(API + '?action=list&t=' + Date.now())).json();
     if (!d.ok) return;
-    JOBS = (d.bookings || []).filter(b => b['상태'] !== '취소');
+    JOBS = (d.bookings || []).filter(b => !['취소','삭제'].includes(b['상태']));
     renderAll();
   }catch(e){ /* 네트워크 실패 시 마지막 화면 유지 */ }
 }
