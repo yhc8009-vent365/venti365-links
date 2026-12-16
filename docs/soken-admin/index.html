@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="소켄관리">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
+body{word-break:keep-all;overflow-wrap:break-word}
 /* =========================================================================
    SOKEN ADMIN — 예약 · 배차 · 입금확인 · 기사승인 · 문의
    ========================================================================= */
@@ -33,7 +34,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
-  font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .num,.money,.time{font-variant-numeric:tabular-nums}
 
@@ -44,7 +45,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 .brand em{font-style:normal;color:var(--gold)}
 .brand small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;
   color:var(--muted);margin-top:6px;font-weight:600}
-.dot{font-size:12.5px;color:var(--muted)}
+.dot{font-size:12px;color:var(--muted)}
 .dot.on{color:var(--ok);font-weight:700}
 
 /* stats */
@@ -53,13 +54,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 .stat{padding:15px 6px;text-align:center;border-right:1px solid var(--line-2)}
 .stat:last-child{border-right:0}
 .stat b{display:block;font-family:var(--serif);font-size:25px}
-.stat span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
 
 /* filters */
 .filters{display:flex;gap:6px;overflow-x:auto;padding:14px 16px 0;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
 .filters button{flex:0 0 auto;min-height:44px;padding:0 15px;border-radius:999px;
-  border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:14.5px;font-weight:700}
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:14px;font-weight:700}
 .filters button.on{background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;border-color:transparent}
 
 main{padding:14px 16px 0}
@@ -69,9 +70,9 @@ main{padding:14px 16px 0}
   box-shadow:var(--shadow);margin-bottom:10px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .time{font-family:var(--serif);font-size:27px;line-height:1.05}
-.date{font-size:13.5px;color:var(--muted);margin-top:5px}
+.date{font-size:14px;color:var(--muted);margin-top:5px}
 .who{font-size:17px;font-weight:800;margin-top:12px}
-.who span{color:var(--muted);font-weight:600;font-size:14.5px}
+.who span{color:var(--muted);font-weight:600;font-size:14px}
 .line{font-size:15px;color:var(--ink-2);line-height:1.65;margin-top:6px}
 .line.dim{font-size:14px;color:var(--muted)}
 .money{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding-top:10px;
@@ -79,7 +80,7 @@ main{padding:14px 16px 0}
 .money b{color:var(--ink);font-family:var(--serif);font-size:16px}
 
 /* status badges */
-.st{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;
+.st{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;
   border:1px solid var(--line);background:var(--surface-2);color:var(--muted)}
 .st.입금대기{background:var(--wait-bg);color:var(--wait);border-color:#E7D0A0}
 .st.접수{background:var(--gold-soft);color:var(--gold-ink);border-color:#E3CFA4}
@@ -89,7 +90,7 @@ main{padding:14px 16px 0}
 
 /* actions */
 .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.acts button,.acts a button{min-height:44px;padding:0 14px;border-radius:9px;font-size:14.5px;font-weight:800;
+.acts button,.acts a button{min-height:44px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:800;
   border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
 .acts button.pri{background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;border:0}
 .acts button.tel{background:#F2F8F4;border-color:#CFE2D6;color:var(--ok)}
@@ -102,66 +103,66 @@ main{padding:14px 16px 0}
 .sec-head span{font-size:13px;color:var(--muted)}
 .drv{display:flex;justify-content:space-between;align-items:center;gap:12px;
   background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:8px}
-.drv .n{font-size:16.5px;font-weight:800}
-.drv .m{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.drv .n{font-size:16px;font-weight:800}
+.drv .m{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.5}
 .drv .ok{background:linear-gradient(180deg,#C79A4E,var(--gold));color:#fff;border:0;
-  min-height:44px;padding:0 16px;border-radius:9px;font-weight:800;font-size:14.5px}
-.drv .done{font-size:13.5px;color:var(--ok);font-weight:800}
+  min-height:44px;padding:0 16px;border-radius:8px;font-weight:800;font-size:14px}
+.drv .done{font-size:14px;color:var(--ok);font-weight:800}
 .drv .acts2{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.drv .del{min-height:44px;padding:0 12px;border-radius:9px;font-weight:800;font-size:13.5px;
+.drv .del{min-height:44px;padding:0 12px;border-radius:8px;font-weight:800;font-size:14px;
   border:1px solid #E8C4C1;background:#FDF7F7;color:var(--cancel)}
 
 /* modal */
+.installRow{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 16px 20px}
+.installRow span{font-size:13px;color:var(--muted)}
+.instLink{font-size:13px;font-weight:800;color:#8A6420;border-bottom:1px solid rgba(184,138,61,.35);padding:4px 0}
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(15,30,54,.5)}
 .modal.on{display:flex}
-.sheet{width:100%;max-width:520px;margin:0 auto;background:var(--surface);border-radius:18px 18px 0 0;
+.sheet{width:100%;max-width:520px;margin:0 auto;background:var(--surface);border-radius:16px 18px 0 0;
   padding:22px 18px calc(22px + var(--sab));box-shadow:0 -20px 50px -20px rgba(15,30,54,.5)}
 .sheet h3{font-family:var(--serif);font-size:21px;margin:0 0 4px}
 .sheet p{margin:0 0 14px;font-size:14px;color:var(--muted)}
 .pick{width:100%;min-height:56px;text-align:left;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:11px;padding:13px 15px;margin-bottom:8px;font-size:16px;font-weight:700}
+  border-radius:12px;padding:13px 15px;margin-bottom:8px;font-size:16px;font-weight:700}
 .pick small{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
 .pick.cancel{text-align:center;color:var(--muted);font-weight:700;background:transparent}
 
-.empty{text-align:center;color:var(--muted);font-size:14.5px;padding:26px 10px}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:26px 10px}
 .toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translate(-50%,10px);
-  background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;padding:12px 18px;border-radius:11px;
-  font-size:14.5px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
+  background:linear-gradient(180deg,var(--navy-2),var(--navy));color:#fff;padding:12px 18px;border-radius:12px;
+  font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ── 주간 슬롯 보드 ─────────────────────────────────── */
 .board{display:grid;grid-template-columns:40px repeat(5,minmax(0,1fr));gap:6px;font-size:11px}
-.board .hd{font-weight:800;color:#6B7280;text-align:center;font-size:10.5px;padding:2px 0}
-.board .tm{display:flex;flex-direction:column;justify-content:center;color:#8A682F;font-weight:800;font-size:9.5px;line-height:1.25;text-align:right;padding-right:4px}
+.board .hd{font-weight:800;color:#6B7280;text-align:center;font-size:10px;padding:2px 0}
+.board .tm{display:flex;flex-direction:column;justify-content:center;color:#8A682F;font-weight:800;font-size:10px;line-height:1.25;text-align:right;padding-right:4px}
 .board .cell{min-width:0;min-height:62px;border:1px solid #E5E0D3;border-radius:8px;background:#FFFDF8;padding:5px 6px;display:flex;flex-direction:column;gap:3px}
 .board .cell.off{background:#F7F5EF;border-style:dashed;opacity:.55}
 .board .b{font-weight:800;font-size:10px;color:#14201C;letter-spacing:-.2px}
-.board .m{font-size:9.5px;color:#4B5563}
-.board .it{min-width:0;display:block;font-size:9.5px;line-height:1.25;overflow:hidden;margin-bottom:2px}
-.board .it em{display:block;font-style:normal;font-weight:800;color:#8A682F;font-variant-numeric:tabular-nums;font-size:9.5px}
+.board .m{font-size:10px;color:#4B5563}
+.board .it{min-width:0;display:block;font-size:10px;line-height:1.25;overflow:hidden;margin-bottom:2px}
+.board .it em{display:block;font-style:normal;font-weight:800;color:#8A682F;font-variant-numeric:tabular-nums;font-size:10px}
 .board .it span:last-child{display:block;color:#14201C;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board .dot2{width:5px;height:5px;border-radius:50%;background:#C9A96A;display:inline-block;margin-right:4px}
 .board .dot2.ok{background:#2C6E63}
 
-.instBtn{display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;letter-spacing:.02em;
+.instBtn{display:inline-flex;align-items:center;font-size:12px;font-weight:800;letter-spacing:.02em;
   color:#F8F5EC;background:var(--navy);padding:7px 12px;border-radius:999px;white-space:nowrap}
 .hdr-r{display:flex;align-items:center;gap:10px}
 .modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(10,16,26,.45)}
 .modal.on{display:flex}
-.modal .sheet{width:100%;max-width:430px;background:#fff;border-radius:18px 18px 0 0;padding:22px 20px calc(20px + var(--sab))}
+.modal .sheet{width:100%;max-width:430px;background:#fff;border-radius:16px 18px 0 0;padding:22px 20px calc(20px + var(--sab))}
 .modal .sheet h3{margin:0 0 10px;font-size:17px;color:var(--ink)}
 .modal .sheet p{margin:0 0 16px;font-size:14px;color:#4B5563;line-height:1.7}
-.modal .sheet button{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:14.5px}
+.modal .sheet button{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
 
 <header class="hd">
   <div class="brand">소<em>켄</em><small>관리자 · 배차</small></div>
-  <div class="hdr-r">
-    <button class="instBtn" id="installBtn" title="홈 화면에 추가">앱 설치</button>
-    <div class="dot" id="dot">확인 중…</div>
-  </div>
+  <div class="dot" id="dot">확인 중…</div>
 </header>
 
 <div class="stats">
@@ -191,6 +192,11 @@ main{padding:14px 16px 0}
 
 <div class="sec-head"><b>문의</b><span id="inqCnt">0건</span></div>
 <main><div id="inquiries"></div></main>
+
+<div class="installRow">
+  <span>홈 화면에 추가하면 앱처럼 열립니다</span>
+  <button id="installBtn" class="instLink">앱 설치</button>
+</div>
 
 <div class="modal" id="pickModal">
   <div class="sheet">
