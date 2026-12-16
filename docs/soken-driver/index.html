@@ -141,6 +141,7 @@ main{padding:14px 16px 0}
   <header class="hd">
     <div class="brand">소<em>켄</em><small>기사 전용</small></div>
     <div class="hdr-r">
+      <button id="txtBtn" class="instLine" title="글씨 크기">가</button>
       <button id="installBtn" class="instLine" title="홈 화면에 추가">앱 설치</button>
       <div class="who" id="who"><b>미등록</b>기사 등록 후 배차를 받을 수 있습니다</div>
     </div>
@@ -336,7 +337,7 @@ function renderEarn(){
     by[k].n++; by[k].sum += net;
   });
   const keys = Object.keys(by).sort().reverse();
-  const note = `<div class="note">당일 취소·미탑승 시 운행비의 50%·100%를 보상받습니다. 정산은 운행 익일 확인 문자로 안내됩니다.</div>`;
+  const note = '';
   const list = keys.length
     ? `<div class="card">${keys.map(k => `
         <div class="erow">
@@ -474,6 +475,17 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
   hm.addEventListener('click', e => { if (e.target === hm || e.target.dataset.close) hm.classList.remove('on'); });
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('txtBtn'); if(!btn) return;
+  var LV=[1,1.12,1.24];
+  var lv=Number(localStorage.getItem('soken_zoom')||0);
+  if(!(lv>=0&&lv<LV.length)) lv=0;
+  function apply(){ document.documentElement.style.zoom=LV[lv]; btn.textContent = lv===0?'가':(lv===1?'가+':'가++'); }
+  apply();
+  btn.onclick=function(){ lv=(lv+1)%LV.length; localStorage.setItem('soken_zoom',lv); apply(); };
+})();
 </script>
 </body>
 </html>
