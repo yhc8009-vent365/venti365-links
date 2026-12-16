@@ -479,13 +479,12 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
   <!-- 03 요금 · 예약금 ------------------------------------------------ -->
   <div class="sec">
-    <div class="sec-head"><span class="n">03</span><h2>요금 · 예약금</h2></div>
-    <div class="sec-sub">결제 전 금액과 상태를 확인해 주세요.</div>
+    <div class="sec-head"><span class="n">03</span><h2>예약금</h2></div>
+    <div class="sec-sub">예약금과 결제 상태를 확인해 주세요.</div>
     <div class="sec-body">
 
       <div class="summary">
-        <div class="srow"><span>예상 운임</span><b class="money" id="sumFare">—</b></div>
-        <div class="srow"><span>예약금</span><b class="money" id="sumFee">—</b></div>
+        <div class="srow"><span>예약금 <small style="color:var(--muted);font-weight:400">(이용 시간 기준)</small></span><b class="money" id="sumFee">—</b></div>
         <div class="srow"><span>결제 상태</span><span class="badge" id="payBadge">입금 전</span></div>
       </div>
       <div class="note" id="payHint">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다.</div>
@@ -572,7 +571,6 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 
 <!-- 하단 요약 (예약 탭에서만) -->
 <div class="sticky" id="sticky">
-  <div class="i"><span>예상 운임</span><b class="money" id="stFare">—</b></div>
   <div class="i"><span>예약금</span><b class="money" id="stFee">—</b></div>
   <button class="go" id="stGo">예약 확정</button>
 </div>
@@ -838,14 +836,12 @@ function renderHours(){
     renderHours(); renderSummary();
   });
   $('#rateNote').textContent =
-    `${state.area} · ${state.hours}시간 ${won(RATES[state.area][state.hours])} · 대기 30분 포함 · 통행료·주차비 별도`;
+    `${state.area} · ${state.hours}시간 · 대기 30분 포함 · 통행료·주차비 별도 · 운임은 확인 후 안내`;
 }
 
 function renderSummary(){
-  const { fare, fee } = calc();
-  $('#sumFare').textContent = fare ? won(fare) : '—';
+  const { fee } = calc();
   $('#sumFee').textContent  = fee ? won(fee) : '—';
-  $('#stFare').textContent  = fare ? won(fare) : '—';
   $('#stFee').textContent   = fee ? won(fee) : '—';
   Deposit.render();
 }
@@ -873,7 +869,7 @@ function renderList(){
         <span class="badge ${cls}">${b.status || '접수'}</span>
       </div>
       <div class="m">${b.from || ''} → ${b.to || ''}</div>
-      <div class="line"><span>운임 <b class="money">${won(b.fare)}</b></span><span>예약금 <b class="money">${won(b.fee)}</b></span></div>
+      <div class="line"><span>예약금 <b class="money">${won(b.fee)}</b></span></div>
     </div>`;
   }).join('');
 }
