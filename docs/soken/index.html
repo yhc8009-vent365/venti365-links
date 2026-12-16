@@ -345,6 +345,17 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .doneCard b{display:block;margin-top:8px;font-size:18px;color:var(--navy)}
 .doneCard span{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.doneCard,.doneCard circle,.doneCard path{animation:none;stroke-dashoffset:0}}
+
+/* 기사님 배차 정보 */
+.item .drv{display:flex;align-items:center;gap:11px;margin-top:12px;padding:12px 13px;
+  background:linear-gradient(180deg,#FFFDF8,#F8F4E9);border:1px solid #E6DCC4;border-radius:11px}
+.item .drv .dico{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--navy);color:#F3E9D2;font-family:var(--serif);font-size:18px;font-weight:700}
+.item .drv .dinfo{flex:1;min-width:0;line-height:1.45}
+.item .drv .dinfo b{display:block;font-size:17px;color:var(--ink);font-weight:800}
+.item .drv .dinfo span{display:block;font-size:15px;color:var(--muted)}
+.item .drv .dcall{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1px solid #C9B27C;
+  background:#fff;color:#6E4E0B;font-size:15px;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
@@ -756,6 +767,13 @@ const API = {
       return await res.json();
     }catch(e){ return null; }
   },
+  async list(){
+    if (!this.base) return null;
+    try{
+      const res = await fetch(this.base + '?action=list&t=' + Date.now());
+      return await res.json();
+    }catch(e){ return null; }
+  },
   createBooking(p){ return this.post('createBooking', p); },
   /* 계좌이체는 '입금대기'로 내려 관리자 확인 전 배차를 막는다 */
   requestDeposit(id){ return this.post('updateStatus', { id, status: '입금대기' }); },
@@ -861,7 +879,7 @@ function go(tab){
   // 하단 요약바는 예약 탭에서만
   $('#sticky').classList.toggle('show', tab === 'book' && calc().fare > 0);
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (tab === 'list') renderList();
+  if (tab === 'list'){ renderList(); refreshMyBookings(); }
   if (tab === 'family') renderFamily();
   if (tab === 'org') renderOrg();
 }
@@ -920,6 +938,49 @@ function renderSummary(){
   Deposit.render();
 }
 
+const STATUS_TXT = { '입금대기':'입금 확인 중', '입금확인중':'입금 확인 중', '접수':'접수 완료',
+                    '배차':'배차 완료', '완료':'운행 완료', '취소':'취소', '삭제':'취소' };
+function statusCls(st){
+  if (st === '배차' || st === '완료') return 'done';
+  if (st === '입금대기' || st === '입금확인중' || st === '접수') return 'wait';
+  return '';
+}
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* 내 예약 → 서버(배차 현황·기사 정보)와 동기화 */
+async function refreshMyBookings(){
+  if (!bookings.length) return;
+  const r = await API.list();
+  if (!r || !Array.isArray(r.bookings)) return;
+  const byId = {}; r.bookings.forEach(b => { if (b && b.id) byId[b.id] = b; });
+  const drv = {}; (r.drivers || []).forEach(d => { if (d && d['이름']) drv[d['이름']] = d; });
+  const cut = v => String(v || '').replace(/^'/, '');
+  let changed = false;
+  bookings = bookings.map(b => {
+    let s = byId[b.id];
+    if (!s){
+      s = r.bookings.find(x => cut(x['연락처']) === cut(b.phone) && cut(x['날짜']) === cut(b.date) && cut(x['시간']) === cut(b.time));
+      if (s && s.id && s.id !== b.id){ b = { ...b, id: s.id }; changed = true; }
+    }
+    if (!s) return b;
+    const name = s['기사'] || '';
+    const d = name ? drv[name] : null;
+    const nb = { ...b,
+      status: s['상태'] || b.status,
+      date: cut(s['날짜']) || b.date,
+      time: cut(s['시간']) || b.time,
+      driver: name,
+      driverCar: d ? (d['차량'] || '') : '',
+      driverNo: d ? (d['차량번호'] || '') : '',
+      driverTel: d ? (d['연락처'] || '') : ''
+    };
+    if (JSON.stringify([nb.status, nb.driver, nb.driverCar, nb.driverNo, nb.driverTel, nb.date, nb.time]) !==
+        JSON.stringify([b.status, b.driver || '', b.driverCar || '', b.driverNo || '', b.driverTel || '', b.date, b.time])) changed = true;
+    return nb;
+  });
+  if (changed){ store.set('vc_bookings', bookings); if (state.tab === 'list') renderList(); }
+}
+
 function renderList(){
   const box = $('#list');
   if (!bookings.length){
@@ -933,16 +994,27 @@ function renderList(){
     return;
   }
   box.innerHTML = bookings.map(b => {
-    const cls = b.status === '입금확인중' ? 'wait' : (b.status === '확정' ? 'done' : '');
+    const cls = statusCls(b.status);
+    const label = STATUS_TXT[b.status] || b.status || '접수';
+    const drvHtml = b.driver ? `
+      <div class="drv">
+        <div class="dico">${esc((b.driver || '').slice(0, 1))}</div>
+        <div class="dinfo">
+          <b>${esc(b.driver)} 기사님</b>
+          <span>${esc([b.driverCar, b.driverNo].filter(Boolean).join(' · ') || '차량 정보 준비 중')}</span>
+        </div>
+        ${b.driverTel ? `<a class="dcall" href="tel:${esc(b.driverTel.replace(/[^0-9+]/g, ''))}">전화</a>` : ''}
+      </div>` : '';
     return `<div class="item">
       <div class="top">
         <div>
-          <div class="t num">${(b.date || '').replace(/^'/,'')} ${(b.time || '').replace(/^'/,'')}</div>
-          <div class="m">${b.elder || ''} · ${b.area || ''}</div>
+          <div class="t num">${esc((b.date || '').replace(/^'/,''))} ${esc((b.time || '').replace(/^'/,''))}</div>
+          <div class="m">${esc(b.elder || '')} · ${esc(b.area || '')}</div>
         </div>
-        <span class="badge ${cls}">${b.status || '접수'}</span>
+        <span class="badge ${cls}">${esc(label)}</span>
       </div>
-      <div class="m">${b.from || ''} → ${b.to || ''}</div>
+      <div class="m">${esc(b.from || '')} → ${esc(b.to || '')}</div>
+      ${drvHtml}
       <div class="line"><span>예약금 <b class="money">${won(b.fee)}</b></span></div>
     </div>`;
   }).join('');
@@ -1027,11 +1099,17 @@ async function submitBooking(){
     returnTime: roundTrip ? $('#returnTime').value : ''
   };
 
-  bookings.unshift({ id: 'b' + Date.now(), ...payload, status: '입금확인중', at: new Date().toISOString() });
+  const tmpId = 'b' + Date.now();
+  bookings.unshift({ id: tmpId, ...payload, status: '입금확인중', at: new Date().toISOString() });
   store.set('vc_bookings', bookings);
 
   const created = await API.createBooking(payload);   // 1) 예약 생성
-  if (created && created.id) await setDepositPending(created.id);   // 2) 입금대기로 전환
+  if (created && created.id){
+    const me = bookings.find(x => x.id === tmpId);
+    if (me) me.id = created.id;                       // 서버 ID로 교체(배차 현황 조회용)
+    store.set('vc_bookings', bookings);
+    await setDepositPending(created.id);              // 2) 입금대기로 전환
+  }
 
   if (created && created.id) localStorage.setItem('vc_last_submit', JSON.stringify({ sig: _sig, at: Date.now() }));
   resetForm();
@@ -1284,6 +1362,9 @@ function setupPWA(){
   renderFamily();
   renderOrg();
   setupPWA();
+  refreshMyBookings();
+  setInterval(() => { if (!document.hidden) refreshMyBookings(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMyBookings(); });
   /* 첫 진입에도 예약 탭 요약바가 보이도록 (초기 탭 = book) */
   $('#sticky').classList.toggle('show', calc().fare > 0);
 })();
