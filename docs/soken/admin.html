@@ -474,7 +474,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 (function(){
   const ib = document.getElementById('installBtn'); if (!ib) return;
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (standalone) ib.style.display = 'none';
+  if (standalone){ ib.textContent = '설치됨'; ib.disabled = true; ib.style.opacity = '.55'; }
   ib.onclick = () => {
     if (deferred){ deferred.prompt(); deferred = null; return; }
     document.getElementById('helpBody').innerHTML = '아이폰: Safari 하단 [공유] → [홈 화면에 추가]<br>안드로이드: Chrome 메뉴(⋮) → [홈 화면에 추가] 또는 [앱 설치]';
