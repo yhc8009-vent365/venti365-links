@@ -544,7 +544,7 @@ footer{padding:22px 0 6px;text-align:center;font-size:12px;color:var(--muted);li
     </div>
 
     <footer>
-      벤티 365 관리자 · 문의 010-8622-0611<br>
+      벤티 365 관리자<br>
       <span id="footNote"></span>
     </footer>
   </section>
@@ -560,8 +560,8 @@ footer{padding:22px 0 6px;text-align:center;font-size:12px;color:var(--muted);li
 
   /* ══════ 설정 ══════ */
   var CFG = {
-    phone: "01086220611",
-    phoneText: "010-8622-0611",
+    phone: "",
+    phoneText: "",
     hours: "평일 13:00 ~ 익일 새벽 02:00",
     baseDeposit: 10000
   };
@@ -1701,7 +1701,7 @@ footer{padding:22px 0 6px;text-align:center;font-size:12px;color:var(--muted);li
     eq("고객문-헤더", cm.split("\n")[0], "[벤티365 배차 확정 안내]");
     eq("고객문-접수번호", cm.indexOf("· 접수번호: V20261009-001") > -1, true);
     eq("고객문-잔금", cm.indexOf("· 잔금: 80,000원 (현장 결제)") > -1, true);
-    eq("고객문-문의", cm.indexOf("010-8622-0611") > -1, true);
+    eq("고객문-문의(전화 제거)", cm.indexOf("010-8622-0611"), -1);
     eq("기사문-헤더", dm.split("\n")[0], "[벤티365 배차 지시]");
     eq("기사문-고객", dm.indexOf("· 고객: 홍길동 010-1234-5678") > -1, true);
     eq("기사문-특이", dm.indexOf("· 특이사항: 카시트 필요") > -1, true);
