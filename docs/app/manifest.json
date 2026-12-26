@@ -18,7 +18,6 @@
   ],
   "shortcuts": [
     { "name": "공항 픽업 예약", "short_name": "공항 픽업", "url": "./index.html?svc=airport-pickup" },
-    { "name": "골프 예약", "short_name": "골프", "url": "./index.html?svc=golf" },
-    { "name": "전화 상담", "short_name": "전화", "url": "tel:01086220611" }
+    { "name": "골프 예약", "short_name": "골프", "url": "./index.html?svc=golf" }
   ]
 }
