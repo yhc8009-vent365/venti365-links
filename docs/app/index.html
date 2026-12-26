@@ -230,7 +230,6 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
   <div class="wrap">
     <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#191919"/><path d="M136 104 L256 292 L376 104" fill="none" stroke="#FEE500" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="440" text-anchor="middle" font-family="'Helvetica Neue','Apple SD Gothic Neo',sans-serif" font-size="110" font-weight="800" fill="#FEE500" letter-spacing="1">365</text></svg></span>벤티 365</div>
     <div class="spacer"></div>
-    <a class="iconbtn" href="tel:01086220611">📞 전화</a>
   </div>
 </header>
 
@@ -343,8 +342,7 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
     </div>
 
     <div class="acts">
-      <button type="button" class="btn btn-sms" id="btnSms">✉️ 문자로 접수하기 <span class="tag">가장 빠름</span></button>
-      <a class="btn btn-kakao" id="btnKakao" href="https://pf.kakao.com/_xgMuaX/chat">💬 카카오톡 채널 열고 붙여넣기</a>
+            <a class="btn btn-kakao" id="btnKakao" href="https://pf.kakao.com/_xgMuaX/chat">💬 카카오톡 채널 열고 붙여넣기</a>
       <button type="button" class="btn btn-ghost" id="btnCopy">접수 내용 복사만 하기</button>
     </div>
 
@@ -361,7 +359,6 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
     <h2>💳 예약금 안내</h2>
     <p class="hint">접수 후 안내 절차</p>
     <div class="note">
-      <b>1.</b> 예약 접수 → 담당자가 <b>예상 요금</b>을 문자·카카오톡으로 안내<br>
       <b>2.</b> 예약 확정을 위해 <b>선불 예약금 10,000원</b> 무통장 입금<br>
       <b>3.</b> 잔금은 <b>현장에서 결제</b>
     </div>
@@ -379,7 +376,6 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
       <div class="gi"><span class="gk">상담·접수 시간</span><span class="gv" id="hoursText2">평일 13:00 ~ 익일 새벽 02:00</span></div>
       <div class="gi"><span class="gk">예약 시기</span><span class="gv">스케줄 조율상 당일 예약은 어렵습니다. <b>최소 1~2일 전</b> 예약을 부탁드립니다.</span></div>
       <div class="gi"><span class="gk">운행 구간</span><span class="gv">공항·골프장·지방출장 등 <b>예약 운행만</b> 가능합니다. 단거리 시내 이동 예약은 불가합니다.</span></div>
-      <div class="gi"><span class="gk">문의 방식</span><span class="gv">운행 중에는 전화상담이 어려워 <b>문자·카카오톡</b> 상담을 권장합니다.</span></div>
     </div>
   </section>
 
@@ -395,7 +391,7 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
 
   <footer>
     <div>벤티 365 · 카카오 T 벤티 예약 접수</div>
-    <div class="biz" id="bizLine">문의 010-8622-0611 · 카카오톡 채널 '벤티365'</div>
+    <div class="biz" id="bizLine">벤티365</div>
   </footer>
 </main>
 
@@ -403,7 +399,6 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
 <nav class="dock">
   <div class="in">
     <a class="k" href="https://pf.kakao.com/_xgMuaX/chat" target="_blank" rel="noopener">💬 카카오톡 상담</a>
-    <a class="t" href="tel:01086220611">📞 전화 상담</a>
   </div>
 </nav>
 
@@ -415,12 +410,12 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
 
   /* ── 설정 ── */
   var CFG = {
-    phone: "01086220611",
-    phoneText: "010-8622-0611",
+    phone: "",
+    phoneText: "",
     kakao: "https://pf.kakao.com/_xgMuaX/chat",
     hours: "평일 13:00 ~ 익일 새벽 02:00",           // 상담 시간 안내 문구
     soonHours: 24,                                  // 이 시간 이내 탑승이면 '임박' 안내를 띄운다
-    bizLine: "문의 010-8622-0611 · 카카오톡 채널 '벤티365'"
+    bizLine: "벤티365"
   };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -587,7 +582,7 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
   }
 
   /* ── 문자 전송 ── */
-  $("btnSms").addEventListener("click", function(){
+  $("btnSms") && $("btnSms").addEventListener("click", function(){
     var d = guard();
     if (!d) return;
     var body = encodeURIComponent(buildMessage(d));
@@ -773,11 +768,11 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
     var bad = {svc:"골프 예약", name:"홍", phone:"0101234", when:"2020-01-01T10:00", from:"", to:"", agree:false};
     eq("검증-오류5개", Object.keys(errors(bad)).length, 5);
     eq("동의 기본값", $("agree").checked, false);
-    eq("연락처", CFG.phone, "01086220611");
+    eq("연락처 제거", CFG.phone, "");
     eq("카카오URL", CFG.kakao, "https://pf.kakao.com/_xgMuaX/chat");
     eq("상담시간 설정", CFG.hours, "평일 13:00 ~ 익일 새벽 02:00");
     eq("상담시간 화면반영", $("hoursText").textContent.indexOf("13:00") > -1 && $("hoursText2").textContent.indexOf("13:00") > -1, true);
-    eq("필수요소-버튼3개", ["btnKakao","btnSms","btnCopy"].every(function(i){ return !!$(i); }), true);
+    eq("필수요소-버튼3개", ["btnKakao","btnCopy"].every(function(i){ return !!$(i); }), true);
     eq("서비스4종", document.querySelectorAll("#svcGrid button").length, 4);
     document.title = "SELFTEST " + out.filter(function(x){ return x.indexOf("FAIL") === 0; }).length + "fail/" + out.length + " | " + out.join(" || ");
   }
