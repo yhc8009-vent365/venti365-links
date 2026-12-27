@@ -230,7 +230,6 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
   <div class="wrap">
     <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#191919"/><path d="M136 104 L256 292 L376 104" fill="none" stroke="#FEE500" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="440" text-anchor="middle" font-family="'Helvetica Neue','Apple SD Gothic Neo',sans-serif" font-size="110" font-weight="800" fill="#FEE500" letter-spacing="1">365</text></svg></span>SeoulVentiTaxi</div>
     <div class="spacer"></div>
-    <a class="iconbtn" href="tel:01079263561">📞 전화</a>
   </div>
 </header>
 
@@ -382,15 +381,13 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
 
   <footer>
     <div>SeoulVentiTaxi · 카카오 T 벤티 예약 접수</div>
-    <div class="biz" id="bizLine">문의 010-7926-3561</div>
+    <div class="biz" id="bizLine">벤티365</div>
   </footer>
 </main>
 
 <!-- 하단 고정바 -->
 <nav class="dock">
   <div class="in">
-    <a class="k" href="sms:01079263561">✉️ 문자 상담 <span class="tag">가장 빠름</span></a>
-    <a class="t" href="tel:01079263561">📞 전화 상담</a>
   </div>
 </nav>
 
@@ -402,11 +399,11 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
 
   /* ── 설정 ── */
   var CFG = {
-    phone: "01079263561",
-    phoneText: "010-7926-3561",
+    phone: "",
+    phoneText: "",
     hours: "24시간 (연중무휴)",           // 상담 시간 안내 문구
     soonHours: 24,                                  // 이 시간 이내 탑승이면 '임박' 안내를 띄운다
-    bizLine: "문의 010-7926-3561"
+    bizLine: "벤티365"
   };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -735,7 +732,7 @@ footer .biz{margin-top:6px;font-size:12px;color:#9AA3AD}
     var bad = {svc:"골프 예약", name:"홍", phone:"0101234", when:"2020-01-01T10:00", from:"", to:"", agree:false};
     eq("검증-오류5개", Object.keys(errors(bad)).length, 5);
     eq("동의 기본값", $("agree").checked, false);
-    eq("연락처", CFG.phone, "01079263561");
+    eq("연락처 제거", CFG.phone, "");
     eq("카카오 미사용", typeof CFG.kakao, "undefined");
     eq("상담시간 설정", CFG.hours, "24시간 (연중무휴)");
     eq("상담시간 화면반영", $("hoursText").textContent.indexOf("24시간") > -1 && $("hoursText2").textContent.indexOf("24시간") > -1, true);
