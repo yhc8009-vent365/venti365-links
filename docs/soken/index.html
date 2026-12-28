@@ -357,32 +357,6 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .item .drv .dcall{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1px solid #C9B27C;
   background:#fff;color:#6E4E0B;font-size:15px;font-weight:800;text-decoration:none}
 .brand .heb{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;color:var(--muted);margin-left:4px;white-space:nowrap}
-
-/* ── 간편 예약 (2026-12-27) ─────────────────────────────── */
-.simpHead{padding:26px 20px 6px}
-.simpHead .sh-k{font-size:12px;letter-spacing:.26em;font-weight:800;color:var(--bronze-ink)}
-.simpHead h1{font-family:var(--serif);font-size:30px;line-height:1.38;margin:10px 0 8px;letter-spacing:-.01em}
-.simpHead p{margin:0;font-size:16px;color:var(--muted)}
-.simpBody{padding:8px 14px 0}
-.sField,.sCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin:0 0 12px;box-shadow:var(--sh-1)}
-.sField>label,.sCard>label,.sLbl{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);margin:0 0 10px;letter-spacing:-.01em}
-.sn{display:inline-flex;flex:0 0 30px;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;background:var(--navy);color:#F3E9D2;font-size:15px;font-weight:800;font-style:normal}
-.sField input,.sCard input:not([type=date]){width:100%;min-height:60px;font-size:21px;font-weight:600;padding:10px 14px;border:1.5px solid #DDD3BC;border-radius:13px;background:#FFFDF9}
-.sField input:focus,.sCard input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,30,54,.10)}
-.sField .err{display:none;margin-top:6px;font-size:14px;font-weight:700;color:var(--danger)}
-.sField.invalid .err{display:block}
-.sCard .field{margin:0 0 10px}
-.sCard .field:last-child{margin-bottom:0}
-.sCard .field input{min-height:56px;font-size:19px}
-.bigChips{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.bigChips.col{grid-template-columns:1fr}
-.bchip{min-height:62px;border-radius:14px;border:1.5px solid #DDD3BC;background:#FFFDF9;font-size:19px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center}
-.bchip.on{background:linear-gradient(180deg,#1B2E4A,#0F1E36);color:#F6EFDD;border-color:var(--navy)}
-#date.dateInput{width:100%;margin-top:10px;min-height:54px;font-size:19px;padding:8px 12px;border:1.5px solid #DDD3BC;border-radius:13px;background:#FFFDF9}
-.sField .seg{margin-top:2px}
-.sField .note,.sCard .note{margin-top:8px;font-size:14px}
-.moreBtn{display:block;width:100%;min-height:54px;margin:2px 0 14px;border:1.5px dashed #D6C8A8;border-radius:16px;background:transparent;font-size:16px;font-weight:800;color:var(--muted)}
-.bigBtn{min-height:64px;font-size:22px;border-radius:16px}
 </style>
 </head>
 <body>
@@ -398,210 +372,224 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   </div>
 </header>
 
-<!-- ══════════════ 예약 (간편) ══════════════ -->
+<!-- ══════════════ 예약 ══════════════ -->
 <section class="view on" id="v-book">
 
-  <div class="simpHead">
-    <div class="sh-k">SOKEN · 시니어 프라이빗 케어</div>
-    <h1>어르신 가실 곳을<br>알려주세요</h1>
-    <p>여섯 가지만 적고 고르면 예약이 끝납니다.</p>
+  <div class="hero">
+    <div class="k">SOKEN PRIVATE CARE</div>
+    <h1>어르신의 이동을<br>의전처럼 모십니다</h1>
+    <div class="rule"></div>
+    <p>병원 진료와 외출 이동을 예약합니다. 서울 시내와 지방 모두 가능합니다.</p>
   </div>
 
-  <div class="simpBody">
+  <div class="steps" id="steps">
+    <button class="on" data-go="s1"><b>01</b> 기본 정보</button>
+    <button data-go="s2"><b>02</b> 승하차</button>
+    <button data-go="s3"><b>03</b> 예약금</button>
+  </div>
 
-    <div class="field sField" data-field="from">
-      <label for="from"><b class="sn">1</b> 어디서 출발하세요?</label>
-      <input id="from" placeholder="예: 잠실동 자택" autocomplete="off">
-      <div class="err">출발지를 적어 주세요.</div>
+  <div class="certCard">
+    <div class="certIc">✓</div>
+    <div>
+      <b>병원동행매니저 1급 자격증 소지 기사님이 여러분을 모십니다</b>
+      <span>병원 동행은 별도 문의</span>
     </div>
+  </div>
 
-    <div class="field sField" data-field="to">
-      <label for="to"><b class="sn">2</b> 어디로 가세요?</label>
-      <input id="to" placeholder="예: 서울아산병원" autocomplete="off">
-      <div class="err">도착지를 적어 주세요.</div>
-    </div>
+  <!-- 01 기본 이동 정보 ------------------------------------------------ -->
+  <div class="sec" id="s1">
+    <div class="sec-head"><span class="n">01</span><h2>기본 이동 정보</h2><span class="req">필수</span></div>
+    <div class="sec-sub">어디서 어디로, 언제 이동하는지 알려주세요.</div>
+    <div class="sec-body">
 
-    <div class="field sField" data-field="date">
-      <label><b class="sn">3</b> 언제 가세요?</label>
-      <div class="bigChips" id="dayChips">
-        <button type="button" class="bchip on" data-day="0">오늘</button>
-        <button type="button" class="bchip" data-day="1">내일</button>
-        <button type="button" class="bchip" data-day="2">모레</button>
+      <!-- 구간: 기본값 서울 시내 -->
+      <div class="seg" id="segArea">
+        <button class="on" data-area="서울 시내">서울 시내</button>
+        <button data-area="서울 → 지방">서울 → 지방</button>
       </div>
-      <input type="date" id="date" class="dateInput" aria-label="날짜">
-      <div class="err">날짜를 골라 주세요.</div>
-    </div>
 
-    <div class="field sField" data-field="time">
-      <label><b class="sn">4</b> 몇 시에 가세요?</label>
-      <div class="bigChips col" id="timeBands">
-        <button type="button" class="bchip on" data-band="09:00">오전 9시</button>
-        <button type="button" class="bchip" data-band="13:00">오후 1시</button>
-        <button type="button" class="bchip" data-band="16:30">저녁 4시 30분</button>
+      <!-- 미등록 상태에서만 노출되는 선등록 배너 -->
+      <div class="elder-banner" id="elderBanner">
+        <div class="eb-t">
+          <b>어르신을 먼저 등록해 주세요</b>
+          <span>성함·연령·단골 병원만 있으면 30초면 됩니다.</span>
+        </div>
+        <button class="btn primary eb-go" id="goFamily">가족 등록하러 가기</button>
       </div>
-      <div class="err">시간을 골라 주세요.</div>
-    </div>
 
-    <div class="sCard">
-      <label><b class="sn">5</b> 몇 시간 이용하세요?</label>
+      <!-- 등록된 어르신이 선택된 상태 -->
+      <div class="elder-picked" id="elderPicked" hidden>
+        <span>선택된 어르신</span>
+        <b id="pickedName">—</b>
+        <button id="changeElder">가족 변경</button>
+      </div>
+
+      <div class="elders" id="elders"></div>
+
+      <div class="field" data-field="from">
+        <label for="from">출발지</label>
+        <input id="from" placeholder="예: 잠실동 자택" autocomplete="off">
+        <div class="err">출발지를 입력해 주세요.</div>
+      </div>
+
+      <div class="field" data-field="to">
+        <label for="to">도착지</label>
+        <input id="to" placeholder="예: 서울아산병원" autocomplete="off">
+        <div class="err">도착지를 입력해 주세요.</div>
+      </div>
+
+      <!-- 조건부: 서울 → 지방일 때만 노출 -->
+      <div class="field" data-field="region" id="fRegion" hidden>
+        <label for="region">지방 권역</label>
+        <select id="region">
+          <option>경기 · 인천</option><option>강원</option><option>충북</option>
+          <option>충남 · 대전 · 세종</option><option>전북</option><option>전남 · 광주</option>
+          <option>경북 · 대구</option><option>경남 · 부산 · 울산</option>
+        </select>
+      </div>
+
+      <div class="field" data-field="time">
+        <label>이용 타임</label>
+        <div class="chips" id="timeBands">
+          <button type="button" class="chip on" data-band="09:00">오전 09:00–12:00</button>
+          <button type="button" class="chip" data-band="13:00">오후 13:00–16:00</button>
+          <button type="button" class="chip" data-band="16:30">저녁 16:30–19:30</button>
+        </div>
+        <div class="err">이용 타임을 선택해 주세요.</div>
+      </div>
+
+      <div class="row2">
+        <div class="field" data-field="date">
+          <label for="date">날짜</label>
+          <input type="date" id="date">
+          <div class="err">날짜를 선택해 주세요.</div>
+        </div>
+        <div class="field" data-field="pickup">
+          <label for="pickup">픽업 시각</label>
+          <select id="pickup">
+            <option value="0">타임 시작 (정시)</option>
+            <option value="30">30분 후</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 조건부: 지방일 때만 이동 방식 노출 (기본값 편도) -->
+      <div class="field" data-field="trip" id="fTrip" hidden>
+        <label>이동 방식</label>
+        <div class="seg" id="segTrip">
+          <button type="button" class="on" data-trip="편도">편도</button>
+          <button type="button" data-trip="왕복">왕복 <span style="font-weight:600;color:inherit;opacity:.8">(귀가 포함)</span></button>
+        </div>
+      </div>
+
+      <!-- 조건부: 왕복일 때만 귀가 시간 노출 -->
+      <div class="field" data-field="returnTime" id="fReturn" hidden>
+        <label for="returnTime">귀가 시간</label>
+        <input type="time" id="returnTime" value="18:00">
+        <div class="err">귀가 시간이 출발 시간보다 빨라요.</div>
+      </div>
+
+      <div class="row2">
+        <div class="field" data-field="gName">
+          <label for="gName">보호자 성함</label>
+          <input id="gName" placeholder="예: 김영수" autocomplete="name">
+          <div class="err">성함을 2자 이상 입력해 주세요.</div>
+        </div>
+        <div class="field" data-field="gPhone">
+          <label for="gPhone">보호자 연락처</label>
+          <input id="gPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
+          <div class="err">연락처를 확인해 주세요.</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:14px;letter-spacing:.14em;color:var(--muted);margin:22px 0 10px">이용 시간</h3>
       <div class="seg hours" id="segHours"></div>
       <div class="note" id="rateNote">—</div>
     </div>
+  </div>
 
-    <div class="sCard">
-      <div class="sLbl"><b class="sn">6</b> 연락받으실 분</div>
-      <div class="field" data-field="gName">
-        <input id="gName" placeholder="성함 (예: 김영수)" autocomplete="name">
-        <div class="err">성함을 두 글자 이상 적어 주세요.</div>
+  <!-- 02 동행 · 케어 옵션 --------------------------------------------- -->
+  <div class="sec folded" id="s2">
+    <div class="sec-head"><span class="n">02</span><h2>승하차 · 이동 지원</h2><button class="fold" type="button" data-fold="s2">펼치기 ▾</button></div>
+    <div class="sec-sub">이동과 승하차를 돕습니다. 병원 동행은 별도 문의입니다.</div>
+    <div class="sec-body">
+
+      <div class="field">
+        <label>승하차 도움</label>
+        <div class="chips" id="assistChips">
+          <button class="chip on" data-assist="승하차만">승하차만</button>
+          <button class="chip" data-assist="승하차 도움">승하차 도움</button>
+        </div>
+        <p class="note" style="margin-top:10px">
+          병원 동행은 [문의]로 별도 문의해 주세요.
+          접수·수납은 보호자가 함께하시면 됩니다.
+        </p>
       </div>
-      <div class="field" data-field="gPhone">
-        <input id="gPhone" inputmode="tel" placeholder="전화번호 (예: 010-1234-5678)" autocomplete="tel">
-        <div class="err">전화번호를 확인해 주세요.</div>
+
+      <div class="field">
+        <label>이동 상태 <span style="color:var(--faint);font-weight:600">(복수 선택)</span></label>
+        <div class="chips" id="needs">
+          <button class="chip" data-v="보행 보조 필요">보행 보조 필요</button>
+          <button class="chip" data-v="계단 불편">계단 불편</button>
+          <button class="chip" data-v="산소통 휴대">산소통 휴대</button>
+          <button class="chip" data-v="인지 저하">인지 저하</button>
+          <button class="chip" data-v="보호자 동승">보호자 동승</button>
+          <button class="chip" data-v="접이식 휠체어">접이식 휠체어</button>
+        </div>
+        <!-- 특수 상태 선택 시에만 노출 -->
+        <div class="alert" id="careAlert">
+          <span class="badge warn" style="margin-bottom:6px;display:inline-block">차량 확인 필요</span>
+          <b>선택하신 항목은 차량·기사 확인이 필요합니다</b>
+          산소통·전동휠체어는 차량과 기사 확인이 필요합니다. 예약 후 담당자가 전화로 안내드립니다.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="preferDriver">전담 기사 (선택)</label>
+        <select id="preferDriver"><option value="">지정 안 함 — 배차 후 안내</option></select>
+      </div>
+
+      <div class="field">
+        <label for="memo">기사님께 전달할 내용</label>
+        <textarea id="memo" placeholder="예: 1층 현관 벨을 눌러주세요. 오른쪽 다리가 불편하십니다."></textarea>
       </div>
     </div>
+  </div>
 
-    <div class="sCard">
-      <label for="elderQuick" style="font-size:17px;font-weight:700">어르신 성함 <small style="font-size:13px;font-weight:600;color:var(--faint)">(적지 않아도 됩니다)</small></label>
-      <input id="elderQuick" placeholder="예: 김순자">
+  <!-- 03 요금 · 예약금 ------------------------------------------------ -->
+  <div class="sec" id="s3">
+    <div class="sec-head"><span class="n">03</span><h2>예약금</h2></div>
+    <div class="sec-sub">예약금과 결제 상태를 확인해 주세요.</div>
+    <div class="sec-body">
+
+      <div class="summary">
+        <div class="srow"><span>예약금 <small style="color:var(--muted);font-weight:400">(이용 시간 기준)</small></span><b class="money" id="sumFee">—</b></div>
+        <div class="srow"><span>결제 상태</span><span class="badge" id="payBadge">입금 전</span></div>
+      </div>
+      <div class="note" id="payHint">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다.</div>
+
+      <div class="rulecard">
+        <b>변경 · 취소 규정</b>
+        <ul>
+          <li><b>48시간 전</b> — 차감 없이 변경 (월 1회)</li>
+          <li><b>24~48시간</b> — 1회 무료, 이후 1슬롯 차감</li>
+          <li><b>당일 취소 · 미탑승</b> — 예약금 환불 불가</li>
+          <li><b>어르신 건강 사유</b> — 월 1회 이월 (증빙 없음)</li>
+          <li>통보는 앱 또는 문자로만. 구두·전화 통보는 효력이 없습니다.</li>
+        </ul>
+      </div>
+      <div class="note">운행비는 기관이 기사에게 직접 지급하며, 소켄은 이를 수납하지 않습니다.</div>
+
+      <div style="height:16px"></div>
+      <button class="btn bronze" id="payBtn">예약금 입금</button>
+      <button class="btn primary" id="submitBtn">예약 확정</button>
+      <div class="note" style="justify-content:center">
+        <a href="privacy.html" style="color:var(--muted)">개인정보처리방침</a>
+      </div>
     </div>
+  </div>
 
-    <button class="btn primary bigBtn" id="submitBtn">예약하기</button>
-    <div class="note" style="justify-content:center;margin-top:12px">
-      <a href="privacy.html" style="color:var(--muted)">개인정보처리방침</a>
-    </div>
-
-    <!-- 자세히 입력 (접힘) -->
-    <button class="moreBtn" id="moreBtn" type="button">자세히 입력 (선택) ▾</button>
-    <div class="advBox" id="advBox" hidden>
-
-      <div class="sec" id="s1" style="margin:0 0 12px">
-        <div class="sec-head"><span class="n">01</span><h2>구간 · 이동 방식</h2></div>
-        <div class="sec-body">
-          <div class="seg" id="segArea">
-            <button class="on" data-area="서울 시내">서울 시내</button>
-            <button data-area="서울 → 지방">서울 → 지방</button>
-          </div>
-
-          <div class="field" data-field="region" id="fRegion" hidden>
-            <label for="region">지방 권역</label>
-            <select id="region">
-              <option>경기 · 인천</option><option>강원</option><option>충북</option>
-              <option>충남 · 대전 · 세종</option><option>전북</option><option>전남 · 광주</option>
-              <option>경북 · 대구</option><option>경남 · 부산 · 울산</option>
-            </select>
-          </div>
-
-          <div class="field" data-field="trip" id="fTrip" hidden>
-            <label>이동 방식</label>
-            <div class="seg" id="segTrip">
-              <button type="button" class="on" data-trip="편도">편도</button>
-              <button type="button" data-trip="왕복">왕복 (귀가 포함)</button>
-            </div>
-          </div>
-
-          <div class="field" data-field="returnTime" id="fReturn" hidden>
-            <label for="returnTime">귀가 시간</label>
-            <input type="time" id="returnTime" value="18:00">
-            <div class="err">귀가 시간이 출발 시간보다 빨라요.</div>
-          </div>
-
-          <div class="field">
-            <label for="pickup">픽업 시각</label>
-            <select id="pickup">
-              <option value="0">타임 시작 (정시)</option>
-              <option value="30">30분 후</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="sec" id="s2" style="margin:0 0 12px">
-        <div class="sec-head"><span class="n">02</span><h2>승하차 · 이동 지원</h2></div>
-        <div class="sec-body">
-          <div class="field">
-            <label>승하차 도움</label>
-            <div class="chips" id="assistChips">
-              <button class="chip on" data-assist="승하차만">승하차만</button>
-              <button class="chip" data-assist="승하차 도움">승하차 도움</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>이동 상태 <span style="color:var(--faint);font-weight:600">(복수 선택)</span></label>
-            <div class="chips" id="needs">
-              <button class="chip" data-v="보행 보조 필요">보행 보조 필요</button>
-              <button class="chip" data-v="계단 불편">계단 불편</button>
-              <button class="chip" data-v="산소통 휴대">산소통 휴대</button>
-              <button class="chip" data-v="인지 저하">인지 저하</button>
-              <button class="chip" data-v="보호자 동승">보호자 동승</button>
-              <button class="chip" data-v="접이식 휠체어">접이식 휠체어</button>
-            </div>
-            <div class="alert" id="careAlert">
-              <span class="badge warn" style="margin-bottom:6px;display:inline-block">차량 확인 필요</span>
-              <b>선택하신 항목은 차량·기사 확인이 필요합니다</b>
-              산소통·전동휠체어는 차량과 기사 확인이 필요합니다. 예약 후 담당자가 전화로 안내드립니다.
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="preferDriver">전담 기사 (선택)</label>
-            <select id="preferDriver"><option value="">지정 안 함 — 배차 후 안내</option></select>
-          </div>
-
-          <div class="field">
-            <label for="memo">기사님께 전달할 내용</label>
-            <textarea id="memo" placeholder="예: 1층 현관 벨을 눌러주세요. 오른쪽 다리가 불편하십니다."></textarea>
-          </div>
-        </div>
-      </div>
-
-      <div class="sec" id="s3" style="margin:0 0 12px">
-        <div class="sec-head"><span class="n">03</span><h2>예약금</h2></div>
-        <div class="sec-body">
-          <div class="summary">
-            <div class="srow"><span>예약금 <small style="color:var(--muted);font-weight:400">(이용 시간 기준)</small></span><b class="money" id="sumFee">—</b></div>
-            <div class="srow"><span>결제 상태</span><span class="badge" id="payBadge">입금 전</span></div>
-          </div>
-          <div class="note" id="payHint">예약금을 입금하시면 관리자 확인 후 예약이 확정됩니다.</div>
-
-          <div class="rulecard">
-            <b>변경 · 취소 규정</b>
-            <ul>
-              <li><b>48시간 전</b> — 차감 없이 변경 (월 1회)</li>
-              <li><b>24~48시간</b> — 1회 무료, 이후 1슬롯 차감</li>
-              <li><b>당일 취소 · 미탑승</b> — 예약금 환불 불가</li>
-              <li><b>어르신 건강 사유</b> — 월 1회 이월 (증빙 없음)</li>
-              <li>통보는 앱 또는 문자로만. 구두·전화 통보는 효력이 없습니다.</li>
-            </ul>
-          </div>
-          <div class="note">운행비는 기관이 기사에게 직접 지급하며, 소켄은 이를 수납하지 않습니다.</div>
-          <div style="height:14px"></div>
-          <button class="btn bronze" id="payBtn">예약금 입금</button>
-        </div>
-      </div>
-
-      <div class="sec" style="margin:0 0 12px">
-        <div class="sec-head"><span class="n">04</span><h2>어르신 (등록한 분)</h2></div>
-        <div class="sec-body">
-          <div class="elder-banner" id="elderBanner">
-            <div class="eb-t">
-              <b>어르신을 먼저 등록해 주세요</b>
-              <span>성함·연령·단골 병원만 있으면 30초면 됩니다.</span>
-            </div>
-            <button class="btn primary eb-go" id="goFamily">가족 등록하러 가기</button>
-          </div>
-          <div class="elder-picked" id="elderPicked" hidden>
-            <span>선택된 어르신</span>
-            <b id="pickedName">—</b>
-            <button id="changeElder">가족 변경</button>
-          </div>
-          <div class="elders" id="elders"></div>
-        </div>
-      </div>
-
-    </div><!-- /advBox -->
-
-  </div><!-- /simpBody -->
+  <div style="height:20px"></div>
 </section>
 
 <!-- ══════════════ 내 예약 ══════════════ -->
@@ -663,7 +651,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 <!-- 하단 요약 (예약 탭에서만) -->
 <div class="sticky" id="sticky">
   <div class="i"><span>예약금</span><b class="money" id="stFee">—</b></div>
-  <button class="go" id="stGo">예약하기</button>
+  <button class="go" id="stGo">예약 확정</button>
 </div>
 
 <!-- 하단 탭 -->
@@ -849,6 +837,7 @@ function validateAll(){
   // 조건부로 숨겨진 필드는 검증하지 않는다
   ['from','to','date','time','gName','gPhone'].forEach(n => { ok = checkField(n) && ok; });
   if (state.area !== '서울 시내' && state.trip === '왕복') ok = checkField('returnTime') && ok;
+  if (!state.elderId){ toast('어르신을 먼저 선택해 주세요'); ok = false; }
   if (!ok){
     const first = $('.field.invalid');
     if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -940,7 +929,7 @@ function renderHours(){
     renderHours(); renderSummary();
   });
   $('#rateNote').textContent =
-    `${state.hours}시간 이용 · 대기 30분 포함 · 통행료·주차비 별도`;
+    `${state.area} · ${state.hours}시간 · 대기 30분 포함 · 통행료·주차비 별도 · 운임은 확인 후 안내`;
 }
 
 function renderSummary(){
@@ -1086,15 +1075,13 @@ async function submitBooking(){
   try {
 
   const elder = elders.find(e => e.id === state.elderId);
-  const elderName = (elder && elder.name) || ($('#elderQuick') && $('#elderQuick').value.trim()) || '어르신';
-  store.set('vc_contact', { name: $('#gName').value.trim(), phone: $('#gPhone').value.trim(), elder: elderName });
   const { fare, fee } = calc();
   const roundTrip = state.area !== '서울 시내' && state.trip === '왕복';
 
   const payload = {
     guardian: $('#gName').value.trim(),
     phone: $('#gPhone').value.trim(),
-    elder: elderName,
+    elder: elder.name,
     area: state.area,
     region: state.area === '서울 시내' ? '' : $('#region').value,
     from: $('#from').value.trim(),
@@ -1160,7 +1147,7 @@ function resetForm(){
   state.assist = '승하차만';
   $$('#assistChips .chip').forEach((c, i) => c.classList.toggle('on', i === 0));
   state.timeBand = '09:00'; state.pickup = 0;
-  $$('#timeBands .bchip').forEach((c, i) => c.classList.toggle('on', i === 0));
+  $$('#timeBands .chip').forEach((c, i) => c.classList.toggle('on', i === 0));
   if ($('#pickup')) $('#pickup').value = '0';
   state.trip = '편도';
   $$('#segTrip button').forEach((b, i) => b.classList.toggle('on', i === 0));
@@ -1232,9 +1219,9 @@ function bind(){
   });
 
   // 이용 타임 (3개 고정 · 픽업 시각과 분리)
-  $$('#timeBands .bchip').forEach(c => c.onclick = () => {
+  $$('#timeBands .chip').forEach(c => c.onclick = () => {
     state.timeBand = c.dataset.band;
-    $$('#timeBands .bchip').forEach(x => x.classList.toggle('on', x === c));
+    $$('#timeBands .chip').forEach(x => x.classList.toggle('on', x === c));
     $('#timeBands').closest('.field').classList.remove('invalid');
     renderSummary();
   });
@@ -1285,35 +1272,11 @@ function bind(){
       toast('입금 확인 후 예약이 확정됩니다');
     }
     closeModal();
-    submitBooking();
   };
 
-  // 제출 (간편 흐름: 예약하기 → 예약금 모달 → 입금했어요 → 접수)
-  const startSubmit = () => {
-    if (!validateAll()) return;
-    if (state.deposit === 'none'){ openModal('payModal'); return; }
-    submitBooking();
-  };
-  $('#submitBtn').onclick = startSubmit;
-  $('#stGo').onclick = startSubmit;
-
-  // 날짜 빠른 선택 (오늘/내일/모레)
-  $$('#dayChips .bchip').forEach(b => b.onclick = () => {
-    const d = new Date(Date.now() + 9*3600e3 + Number(b.dataset.day)*86400e3);
-    $('#date').value = d.toISOString().slice(0, 10);
-    $$('#dayChips .bchip').forEach(x => x.classList.toggle('on', x === b));
-    $('#date').closest('.field').classList.remove('invalid');
-  });
-  $('#date').addEventListener('change', () => {
-    const t = new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10);
-    const diff = Math.round((new Date($('#date').value) - new Date(t)) / 86400e3);
-    $$('#dayChips .bchip').forEach(x => x.classList.toggle('on', Number(x.dataset.day) === diff));
-  });
-  // 자세히 입력 접기/펼치기
-  $('#moreBtn').onclick = () => {
-    const box = $('#advBox'); box.hidden = !box.hidden;
-    $('#moreBtn').textContent = box.hidden ? '자세히 입력 (선택) ▾' : '자세히 입력 접기 ▴';
-  };
+  // 제출
+  $('#submitBtn').onclick = submitBooking;
+  $('#stGo').onclick = submitBooking;
 
   // 가족 등록
   $('#fAdd').onclick = () => {
@@ -1409,14 +1372,7 @@ function setupPWA(){
   refreshMyBookings();
   setInterval(() => { if (!document.hidden) refreshMyBookings(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMyBookings(); });
-  /* 지난 예약 연락처 미리 채워 두기 (입력 최소화) */
-  const _c = store.get('vc_contact', null);
-  if (_c){
-    if ($('#gName') && !$('#gName').value) $('#gName').value = _c.name || '';
-    if ($('#gPhone') && !$('#gPhone').value) $('#gPhone').value = _c.phone || '';
-    if ($('#elderQuick') && !$('#elderQuick').value) $('#elderQuick').value = _c.elder || '';
-  }
-    /* 첫 진입에도 예약 탭 요약바가 보이도록 (초기 탭 = book) */
+  /* 첫 진입에도 예약 탭 요약바가 보이도록 (초기 탭 = book) */
   $('#sticky').classList.toggle('show', calc().fare > 0);
 })();
 
